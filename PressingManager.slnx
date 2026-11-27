@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PressingManager.App/PressingManager.App.csproj" />
+    <Project Path="src/PressingManager.Core/PressingManager.Core.csproj" />
+    <Project Path="src/PressingManager.Infrastructure/PressingManager.Infrastructure.csproj" />
+  </Folder>
+</Solution>
