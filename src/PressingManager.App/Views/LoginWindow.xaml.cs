@@ -28,8 +28,8 @@ public partial class LoginWindow : Window
 
     private void OnLoginSucceeded(UserSession session)
     {
-        // Ouvre la fenêtre principale (pour l'instant : la fenêtre vide du modèle)
-        var main = new MainWindow { Title = $"Pressing Manager - {session.FullName}" };
+        // Ouvre la fenêtre principale (menu + tableau de bord)
+        var main = new MainWindow(session);
         Application.Current.MainWindow = main;
         main.Show();
         Close();

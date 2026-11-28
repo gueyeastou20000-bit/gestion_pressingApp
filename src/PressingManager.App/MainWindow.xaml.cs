@@ -1,23 +1,24 @@
-﻿using System.Text;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+using PressingManager.App.ViewModels;
+using PressingManager.App.Views;
+using PressingManager.Core.Auth;
 
 namespace PressingManager.App;
 
-/// <summary>
-/// Interaction logic for MainWindow.xaml
-/// </summary>
 public partial class MainWindow : Window
 {
-    public MainWindow()
+    public MainWindow(UserSession session)
     {
         InitializeComponent();
+        Title = $"Pressing Manager - {session.FullName}";
+        DataContext = new MainViewModel(session);
+    }
+
+    private void Logout_Click(object sender, RoutedEventArgs e)
+    {
+        var login = new LoginWindow();
+        Application.Current.MainWindow = login;
+        login.Show();
+        Close();
     }
 }
