@@ -3,7 +3,7 @@
 **Destinataire : Membre 2** (à lire avant de relier ses modules à la base)
 **Base :** PostgreSQL 17, base `pressing` (restaurée depuis `pressing.backup`, 34 tables au départ)
 **Référence :** Cahier des charges v1.0 du 27 novembre 2026 (EF, RG, CV cités ci-dessous)
-**Scripts à appliquer, dans l'ordre :** `07` → `08` → `09` → `10` (chacun une seule fois, d'un seul bloc, F5 sans sélection)
+**Scripts à appliquer, dans l'ordre :** `07` → `08` → `09` → `10` → `11` → `12` (chacun une seule fois, d'un seul bloc, F5 sans sélection)
 
 ---
 
@@ -15,8 +15,10 @@
 | 08 | Remplace le code de livraison et le lien du livreur par un secret QR de 128 bits | Exécuté chez moi |
 | 09 | Remplace le secret QR par le **code à 6 chiffres du CDC** (le QR le transporte). Ajoute les contrôles de solde, de commande prête et de consentement | Exécuté chez moi |
 | 10 | Met la fidélité en conformité avec le CDC (éligibilité, annulation, expiration, historique) | Exécuté chez moi |
+| 11 | Crée `configuration_smtp` : un SMTP par entreprise, mot de passe chiffré AES-256-GCM (clé hors base, variable `PRESSING_CLE_SECRETS`) — RG-76 | Exécuté chez moi |
+| 12 | Reprise des e-mails conforme au CDC : délais 1, 5, 15, 60 min puis 6 h ; `email_reporter` (report sans compter d'essai) ; `email_renvoyer` (renvoi manuel, EF-145) ; vue `v_email_journal` sans contenu des messages | Testé sur copie simplifiée, **à exécuter sur la vraie base** |
 
-La base passe de **34 à 42 tables**. Les scripts 07 à 10 créent des objets, mais ne touchent aux données existantes que de deux façons : les livraisons déjà assignées repartent à « à assigner » (scripts 08 et 09), et les récompenses existantes reçoivent une date d'expiration (script 10).
+La base passe de **34 à 43 tables**. Les scripts 07 à 12 créent des objets, mais ne touchent aux données existantes que de deux façons : les livraisons déjà assignées repartent à « à assigner » (scripts 08 et 09), et les récompenses existantes reçoivent une date d'expiration (script 10).
 
 ---
 
@@ -142,9 +144,10 @@ Une commande fait progresser le compteur **une seule fois**, quand elle est `LIV
 - **Livreur** : le CDC prévoit nom, téléphone, moyen de transport, actif, et une affectation à l'agence (EF-98, RG-57). La table n'a que le nom et l'e-mail, au niveau de l'entreprise.
 - **Adresse et créneau** : quartier, point de repère, téléphone de contact et créneau souhaité manquent (EF-91, EF-92).
 - **Tarifs** : pas de seuil de gratuité (EF-95), pas de tarif exceptionnel (EF-96), pas de contrainte de non-chevauchement (§9.9). Retrait des frais d'une livraison annulée (RG-58) non géré.
-- **File d'e-mails** : délais de reprise de 2, 4, 8 et 16 minutes au lieu de 1, 5, 15, 60 minutes puis 6 heures (EF-142). Pas encore de notification à l'administrateur après échec, de journal consultable, de renvoi manuel ni de limite horaire.
+- **File d'e-mails** : délais de reprise, journal (`v_email_journal`) et renvoi manuel traités par le script 12. Restent : notification à l'administrateur après échec définitif, idempotence stricte (EF-144), **modèles d'e-mail modifiables** par l'administrateur (§4.14.3, les modèles sont aujourd'hui dans le code), QR affiché dans le corps du message alors que EF-147 parle de « pas de pièce jointe » (à valider).
 - **E-mails prévus par le CDC et absents** : commande enregistrée, commande en retard, livraison effectuée, réinitialisation de mot de passe.
 - **Hors CDC, à valider** : e-mail « dernier avertissement après 15 jours » ; e-mail d'affectation au livreur (le CDC prévoit une notification interne) ; numéro WhatsApp dans les données de l'e-mail (WhatsApp est hors périmètre V1).
+- **Types monétaires** : `numeric(12,2)` dans mes tables, le CDC indique `numeric(18,2)`.
 - **Fidélité** : pas de récompense de type « prestation offerte », pas de statistiques EF-117, pas de table de carte avec numéro.
 
 ---
@@ -159,4 +162,7 @@ Une commande fait progresser le compteur **une seule fois**, quand elle est `LIV
 | Fidélité : remboursement total et annulation, expiration, récompense unique par commande, non-cumul avec remise exceptionnelle, historique immuable | Sur une copie simplifiée (PostgreSQL 16), **pas sur la vraie base** |
 | Blocage après 5 mauvais codes, livraison expirée, signature, commande non prête | Sur une copie simplifiée (PostgreSQL 16), **pas sur la vraie base** |
 
-Rien n'a encore été testé avec l'envoi réel des e-mails : le service C# n'existe pas encore.
+| Service d'e-mails C# (MailKit, Gmail STARTTLS 587, mot de passe d'application) : 3 types d'e-mails reçus (livraison au client, affectation au livreur, fidélité) | Sur la vraie base, avec un vrai compte Gmail |
+| Reprise après erreur réseau (échec TLS transitoire, puis réussite au nouvel essai) | Sur la vraie base |
+| Code et QR effacés de `email_sortant.donnees` après envoi ; aucun trigger d'audit sur `livraison` (le hachage du code n'entre pas dans le journal immuable) | Sur la vraie base |
+| Script 12 (délais, report, renvoi, vue) | Copie simplifiée (PostgreSQL 16), **pas sur la vraie base** |

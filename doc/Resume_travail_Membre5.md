@@ -57,7 +57,10 @@ Une commande remise avec un solde impayé **n'est pas comptée en fidélité** (
 - **Consentement obligatoire** : pas d'e-mail sans adresse valide et sans consentement (RG-72).
 - **Un seul e-mail par événement** pour « commande prête » et « dernier avertissement » (RG-74).
 - **Code et QR effacés** de la file dès l'envoi réussi (EF-146).
-- Nouvelles tentatives en cas d'erreur, 5 au maximum.
+- Nouvelles tentatives en cas d'erreur, 5 au maximum, aux délais du CDC : 1, 5, 15, 60 minutes, puis 6 heures (script 12).
+- **Réseau injoignable = report sans compter d'essai** (`email_reporter`), pour qu'une coupure Internet ne fasse jamais passer un e-mail en échec (RG-75).
+- **Renvoi manuel** d'un e-mail en échec (`email_renvoyer`, EF-145) et **journal** consultable sans contenu des messages (`v_email_journal`).
+- **Configuration SMTP par entreprise** (script 11) : mot de passe chiffré AES-256-GCM, clé hors base.
 
 ### 2.5 Livrables
 
@@ -67,12 +70,16 @@ Une commande remise avec un solde impayé **n'est pas comptée en fidélité** (
 | `08_livraison_qr.sql` | Étape intermédiaire (secret QR de 128 bits), remplacée par le script 09 |
 | `09_livraison_conforme_cdc.sql` | Confirmation conforme au CDC, contrôle du solde, consentement |
 | `10_fidelite_conforme_cdc.sql` | Fidélité conforme au CDC |
+| `11_configuration_smtp.sql` | Table `configuration_smtp` (une par entreprise, mot de passe chiffré) |
+| `12_email_reprise_cdc.sql` | Délais de reprise du CDC, report, renvoi manuel, journal |
+| `src/PressingManager.EmailService` | Service C# d'envoi (MailKit, QRCoder) : commandes `generer-cle`, `configurer`, `test`, et boucle d'envoi toutes les 30 s avec maintenance horaire |
 | `01_Modifications_DB_pour_Membre2.md` | Détail de toutes les modifications de la base et des besoins |
 
 ### 2.6 Vérification
 
 - **Vérification de conformité** de tout le travail face au cahier des charges, avec liste des écarts restants.
 - **Scénario de bout en bout exécuté sur la vraie base** : demande, affectation, e-mail en file, refus d'un mauvais code, refus sans nom de réceptionnaire, refus avec solde impayé, confirmation avec autorisation et motif, rejeu refusé, fidélité (commande livrée mais non soldée non comptée, récompense déclenchée par ajustement).
+- **Envoi réel validé avec Gmail** : les 3 types d'e-mails sont reçus ; une erreur TLS transitoire a été reprise avec succès ; le code et le QR sont effacés de la file après envoi.
 - Les cas limites (remboursement total, expiration, récompense unique par commande, blocage après 5 essais) ont été testés sur une copie simplifiée, pas sur la vraie base.
 
 ---
@@ -96,9 +103,9 @@ Une commande remise avec un solde impayé **n'est pas comptée en fidélité** (
 
 | Priorité | Tâche | Détail |
 |---|---|---|
-| 1 | **Service d'envoi des e-mails (Gmail)** | Lire `email_sortant`, envoyer avec MailKit (SMTP de l'entreprise, mot de passe d'application), générer l'image du QR, appeler `email_marquer_envoye` ou `email_marquer_echec`. Prévoir un bouton « e-mail de test » |
+| 1 | **Service d'envoi des e-mails (Gmail)** — fait, à finir | Déjà fait : report sans compter d'essai quand le réseau est coupé, limite horaire, configuration SMTP absente. Reste : notification de l'administrateur après échec, modèles modifiables (§4.14.3) |
 | 2 | **Écrans WPF de livraison** | Demande, affectation (affichage du code quand il n'y a pas d'e-mail), fenêtre de confirmation avec scan du QR. Boutons visibles selon les permissions |
-| 3 | Mise en conformité restante | Statuts de livraison « Planifiée » et « En cours » avec historique, champs du livreur, adresse et créneau, gratuité et tarif exceptionnel, e-mails manquants, délais de reprise du CDC |
+| 3 | Mise en conformité restante | Statuts de livraison « Planifiée » et « En cours » avec historique, champs du livreur, adresse et créneau, gratuité et tarif exceptionnel, e-mails manquants, modèles d'e-mail modifiables, idempotence (EF-144) |
 | 4 | Fidélité : compléments | Récompense « prestation offerte », statistiques (EF-117), numéro de carte |
 | 5 | Tests d'intégration et documentation | Quand les modules des autres membres seront livrés |
 
@@ -116,6 +123,7 @@ Une commande remise avec un solde impayé **n'est pas comptée en fidélité** (
 
 ### 4.3 Points d'attention
 
-- Tout a été testé en PostgreSQL 17 sur ma base pour le scénario de bout en bout, mais **rien n'a été compilé ni exécuté en C#** : .NET n'est pas disponible dans l'environnement où le code a été préparé. Le code C# devra être compilé et testé sur votre poste avant tout commit.
+- Le service C# a été compilé et exécuté sur le poste de l'équipe, avec un vrai compte Gmail. Ne jamais commiter `obj/` ni `bin/`.
+- Le mot de passe d'application Gmail, le mot de passe `postgres` et la clé `PRESSING_CLE_SECRETS` ont été affichés pendant les essais : **les régénérer** avant tout partage.
 - Le mot de passe du compte `adminclean` de test est provisoire et doit être changé avant tout partage de la base.
 - La base est partagée par un backup binaire : il faudra décider comment l'équipe la distribue (scripts SQL communs ou restauration du backup).
