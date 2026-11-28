@@ -7,3 +7,6 @@ Thumbs.db
 .DS_Store
 *.tmp
 *.log
+# Fichiers temporaires et base de donnees
+DbCheck/
+*.db
