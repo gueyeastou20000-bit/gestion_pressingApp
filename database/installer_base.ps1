@@ -4,41 +4,70 @@
     Usage, depuis la racine du dépôt :
         powershell -ExecutionPolicy Bypass -File database\installer_base.ps1
         powershell -ExecutionPolicy Bypass -File database\installer_base.ps1 -MigrationsSeulement
+        powershell -ExecutionPolicy Bypass -File database\installer_base.ps1 -MigrationsSeulement -AvecDemo
 
     Sans option : SUPPRIME la base locale « pressing », la recrée, puis exécute
     00_roles.sql, 01_schema.sql, 02_donnees_reference.sql et toutes les migrations.
     Avec -MigrationsSeulement : n'exécute que les migrations pas encore appliquées
     (vos données locales sont conservées).
+    Avec -AvecDemo : ajoute à la fin les données de démonstration (database\demo\donnees_demo.sql) :
+    entreprise fictive, 2 agences, comptes demo.* (mot de passe Demo2026!), prix, clients, commandes.
+    Pour une base de DÉVELOPPEMENT seulement.
 #>
 param(
     [switch]$MigrationsSeulement,
+    [switch]$AvecDemo,
     [string]$Hote = "localhost",
     [int]$Port = 5432,
-    [string]$Base = "pressing"
+    [string]$Base = "pressing",
+    [string]$CheminPsql = ""     # ex. -CheminPsql "D:\PostgreSQL\17\bin\psql.exe"
 )
 
 $ErrorActionPreference = "Stop"
 $dossier = Split-Path -Parent $MyInvocation.MyCommand.Path
 
-# 1. Trouver psql (PATH, sinon installation standard de PostgreSQL 17, 16 ou 15)
-$psql = (Get-Command psql -ErrorAction SilentlyContinue).Source
-if (-not $psql) {
-    foreach ($v in 17, 16, 15) {
-        $chemin = "C:\Program Files\PostgreSQL\$v\bin\psql.exe"
-        if (Test-Path $chemin) { $psql = $chemin; break }
-    }
+# 1. Trouver psql : chemin donné, PATH, puis toutes les versions installées (la plus récente d'abord)
+$psql = $null
+if ($CheminPsql) {
+    if (-not (Test-Path $CheminPsql)) { throw "Fichier introuvable : $CheminPsql" }
+    $psql = $CheminPsql
 }
-if (-not $psql) { throw "psql introuvable. Installez PostgreSQL 17 ou ajoutez son dossier bin au PATH." }
+if (-not $psql) { $psql = (Get-Command psql -ErrorAction SilentlyContinue).Source }
+if (-not $psql) {
+    $racines = @("$env:ProgramFiles\PostgreSQL", "${env:ProgramFiles(x86)}\PostgreSQL", "C:\PostgreSQL", "D:\PostgreSQL",
+                 "$env:LOCALAPPDATA\Programs\PostgreSQL")
+    $trouves = foreach ($r in $racines) {
+        if ($r -and (Test-Path $r)) { Get-ChildItem -Path $r -Filter psql.exe -Recurse -ErrorAction SilentlyContinue }
+    }
+    # Le psql du dossier bin de PostgreSQL d'abord (pas celui fourni avec pgAdmin), puis la version la plus récente
+    $psql = ($trouves | Sort-Object @{ Expression = { $_.FullName -like '*\bin\psql.exe' }; Descending = $true },
+                                    @{ Expression = { $_.FullName }; Descending = $true } | Select-Object -First 1).FullName
+}
+if (-not $psql) {
+    throw ("psql introuvable : PostgreSQL ne semble pas installé sur ce PC.`n" +
+           "Installez-le (https://www.postgresql.org/download/windows/, version 17), ou indiquez le chemin :`n" +
+           "  powershell -ExecutionPolicy Bypass -File database\installer_base.ps1 -CheminPsql ""<dossier>\bin\psql.exe""")
+}
 Write-Host "psql : $psql"
 
-# 2. Mot de passe du compte postgres (jamais écrit sur le disque)
-$secure = Read-Host "Mot de passe de l'utilisateur postgres" -AsSecureString
-$env:PGPASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringAuto(
-    [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure))
+# 2. Mot de passe du compte postgres : demandé UNE fois, vérifié, puis transmis à psql sans nouvelle question
 $env:PGCLIENTENCODING = "UTF8"
+$connexionOk = $false
+for ($essai = 1; $essai -le 3 -and -not $connexionOk; $essai++) {
+    $secure = Read-Host "Mot de passe de l'utilisateur postgres" -AsSecureString
+    $env:PGPASSWORD = (New-Object System.Net.NetworkCredential("", $secure)).Password
+    & $psql -h $Hote -p $Port -U postgres -d postgres -w -tA -c "SELECT 1" 2>$null | Out-Null
+    if ($LASTEXITCODE -eq 0) { $connexionOk = $true }
+    else { Write-Host "Mot de passe refusé par PostgreSQL (ou serveur arrêté). Essai $essai sur 3." -ForegroundColor Yellow }
+}
+if (-not $connexionOk) {
+    Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue
+    throw "Connexion impossible. Vérifiez le mot de passe de postgres et que le service PostgreSQL est démarré (services.msc)."
+}
 
+# -w : psql ne redemande jamais le mot de passe
 function Invoke-Psql([string]$baseCible, [string[]]$arguments) {
-    & $psql -h $Hote -p $Port -U postgres -d $baseCible -v ON_ERROR_STOP=1 -q @arguments
+    & $psql -h $Hote -p $Port -U postgres -d $baseCible -w -v ON_ERROR_STOP=1 -q @arguments
     if ($LASTEXITCODE -ne 0) { throw "Échec de psql (code $LASTEXITCODE)." }
 }
 
@@ -62,7 +91,7 @@ try {
     }
 
     # 3. Migrations, dans l'ordre de leur numéro, seulement celles qui ne sont pas encore appliquées
-    $versionActuelle = [int](& $psql -h $Hote -p $Port -U postgres -d $Base -tA -c "SELECT COALESCE(max(version), 0) FROM schema_version;")
+    $versionActuelle = [int](& $psql -h $Hote -p $Port -U postgres -d $Base -w -tA -c "SELECT COALESCE(max(version), 0) FROM schema_version;")
     if ($LASTEXITCODE -ne 0) { throw "Table schema_version introuvable : lancez le script sans -MigrationsSeulement." }
 
     $migrations = Get-ChildItem (Join-Path $dossier "migrations") -Filter "*.sql" |
@@ -73,12 +102,18 @@ try {
         if ($num -le $versionActuelle) { continue }
         Write-Host "Migration $($m.Name)..."
         Invoke-Psql $Base @("-1", "-f", $m.FullName)
-        $verif = [int](& $psql -h $Hote -p $Port -U postgres -d $Base -tA -c "SELECT count(*) FROM schema_version WHERE version = $num;")
+        $verif = [int](& $psql -h $Hote -p $Port -U postgres -d $Base -w -tA -c "SELECT count(*) FROM schema_version WHERE version = $num;")
         if ($verif -ne 1) { throw "La migration $($m.Name) ne s'est pas enregistrée dans schema_version (voir migrations\LISEZ_MOI.md)." }
     }
 
-    $fin = & $psql -h $Hote -p $Port -U postgres -d $Base -tA -c "SELECT max(version) FROM schema_version;"
+    $fin = & $psql -h $Hote -p $Port -U postgres -d $Base -w -tA -c "SELECT max(version) FROM schema_version;"
     Write-Host "Base « $Base » prête. Version du schéma : $fin"
+
+    if ($AvecDemo) {
+        Write-Host "Données de démonstration..."
+        Invoke-Psql $Base @("-1", "-f", (Join-Path $dossier "demo\donnees_demo.sql"))
+        Write-Host "Comptes : demo.proprio, demo.gerant, demo.recep, demo.atelier, demo.caisse, demo.admin — mot de passe Demo2026!" -ForegroundColor Green
+    }
 }
 finally {
     Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue

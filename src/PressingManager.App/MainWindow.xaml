@@ -14,6 +14,25 @@
             <views:DashboardView/>
         </DataTemplate>
 
+        <DataTemplate DataType="{x:Type vm:ClientsViewModel}">
+            <views:ClientsView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:NouvelleCommandeViewModel}">
+            <views:NouvelleCommandeView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CommandesViewModel}">
+            <views:CommandesView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:NonReclamesViewModel}">
+            <views:NonReclamesView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CatalogueViewModel}">
+            <views:CatalogueView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AlertesViewModel}">
+            <views:AlertesView/>
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type vm:PlaceholderViewModel}">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                 <TextBlock Text="{Binding Title, Mode=OneWay}" FontSize="26" FontWeight="Bold"
@@ -129,15 +148,23 @@
                 </StackPanel>
 
                 <!-- Navigation -->
-                <ListBox Grid.Row="1" Margin="0,30,0,0" Style="{StaticResource NavList}"
-                         ItemsSource="{Binding NavItems}" SelectedItem="{Binding SelectedNav}"
-                         DisplayMemberPath="Label"/>
+                <ScrollViewer Grid.Row="1" Margin="0,30,0,12" VerticalScrollBarVisibility="Auto">
+                    <ListBox Style="{StaticResource NavList}"
+                             ItemsSource="{Binding NavItems}" SelectedItem="{Binding SelectedNav, Mode=TwoWay}"
+                             DisplayMemberPath="Label"/>
+                </ScrollViewer>
 
-                <!-- Utilisateur connecté -->
+                <!-- Utilisateur connecté, agence de travail, alertes -->
                 <StackPanel Grid.Row="2">
+                    <TextBlock Text="{Binding AlertesTexte, Mode=OneWay}" FontSize="12.5" FontWeight="SemiBold"
+                               Foreground="#FDE68A" Margin="0,0,0,12"/>
                     <TextBlock Text="Connecté en tant que" FontSize="11.5" Foreground="#99FFFFFF"/>
                     <TextBlock Text="{Binding FullName, Mode=OneWay}" FontSize="14" FontWeight="SemiBold"
-                               Foreground="White" Margin="0,2,0,12" TextTrimming="CharacterEllipsis"/>
+                               Foreground="White" Margin="0,2,0,6" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding AgenceLibelle, Mode=OneWay}" FontSize="12" Foreground="#CCFFFFFF"
+                               Margin="0,0,0,10" TextTrimming="CharacterEllipsis"/>
+                    <Button Style="{StaticResource GhostButton}" Content="Changer d'agence" Margin="0,0,0,8"
+                            Command="{Binding ChangerAgenceCommand}"/>
                     <Button Style="{StaticResource GhostButton}" Content="Se déconnecter" Click="Logout_Click"/>
                 </StackPanel>
             </Grid>

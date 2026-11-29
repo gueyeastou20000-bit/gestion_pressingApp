@@ -65,6 +65,7 @@ public sealed class RapportDepot : DepotBase
             TypeRapport.ActiviteCommandes =>
                 "SELECT agence_code AS \"Agence\", deposees AS \"Déposées\", en_attente AS \"En attente\", " +
                 "en_traitement AS \"En traitement\", terminees AS \"Prêtes\", livrees AS \"Livrées\", annulees AS \"Annulées\", " +
+                "abandonnees AS \"Non réclamées\", " +
                 "en_retard AS \"En retard\" FROM rapport_activite_commandes(@d::timestamptz, @f::timestamptz, @a::bigint)",
             TypeRapport.Depenses =>
                 "SELECT agence_code AS \"Agence\", categorie AS \"Catégorie\", devise_code AS \"Devise\", " +

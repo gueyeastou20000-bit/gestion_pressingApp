@@ -8,6 +8,8 @@
 -- Chaque contrôle affiche « OK : ... » ; le premier échec arrête le script avec « ECHEC : ... ».
 -- =====================================================================
 \set ON_ERROR_STOP 1
+-- Les fichiers sont en UTF-8 (accents) : indispensable sous Windows, où psql suppose sinon WIN1252
+SET client_encoding = 'UTF8';
 SET client_min_messages = notice;
 BEGIN;
 
@@ -164,6 +166,7 @@ DO $$ BEGIN
 END $$;
 
 -- ---------- Notifications ----------
+UPDATE commande SET statut = 'EN_TRAITEMENT' WHERE id = current_setting('test.cmd_a')::bigint;
 UPDATE commande SET statut = 'TERMINEE' WHERE id = current_setting('test.cmd_a')::bigint;
 SELECT set_config('app.utilisateur_id', current_setting('test.recep'), false);
 DO $$ BEGIN

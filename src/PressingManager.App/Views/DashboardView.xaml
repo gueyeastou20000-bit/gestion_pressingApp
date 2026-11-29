@@ -11,7 +11,7 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel>
                     <TextBlock Text="Tableau de bord" FontSize="28" FontWeight="Bold" Foreground="#0F2A43"/>
-                    <TextBlock Text="{Binding Welcome}" Margin="0,4,0,0" FontSize="14"
+                    <TextBlock Text="{Binding Greeting, Mode=OneWay}" Margin="0,4,0,0" FontSize="14"
                                TextWrapping="Wrap" Foreground="#6B7C8F"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">

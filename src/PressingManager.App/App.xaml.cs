@@ -1,32 +1,57 @@
-﻿using System.Configuration;
-using System.Data;
+using System.IO;
 using System.Windows;
-using PressingManager.App.Views;
+using System.Windows.Threading;
+using Npgsql;
+using PressingManager.Core.Securite;
 
 namespace PressingManager.App;
 
-/// <summary>
-/// Interaction logic for App.xaml
-/// </summary>
 public partial class App : Application
 {
-    protected override void OnStartup(StartupEventArgs e)
+    /// <summary>Journal des erreurs : %LOCALAPPDATA%\PressingManager\erreurs.log</summary>
+    public static string FichierJournal { get; } =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PressingManager", "erreurs.log");
+
+    public App()
     {
-        base.OnStartup(e);
+        // Dernier filet de sécurité : aucune erreur ne ferme (ou ne bloque) l'application sans message.
+        DispatcherUnhandledException += OnErreurNonGeree;
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Journaliser(e.ExceptionObject as Exception);
+        TaskScheduler.UnobservedTaskException += (_, e) => { Journaliser(e.Exception); e.SetObserved(); };
+    }
 
-        DispatcherUnhandledException += (_, args) =>
+    private void OnErreurNonGeree(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        Journaliser(e.Exception);
+        var racine = e.Exception;
+        while (racine.InnerException is not null && racine is System.Windows.Markup.XamlParseException or System.Reflection.TargetInvocationException)
+            racine = racine.InnerException;
+
+        var message = racine switch
         {
-            MessageBox.Show(
-                args.Exception.ToString(),
-                "Erreur de l'application",
-                MessageBoxButton.OK,
-                MessageBoxImage.Error);
-            args.Handled = true;
+            OperationRefuseeException refus => refus.Message,
+            NpgsqlException => "La base de données est injoignable. Vérifiez que PostgreSQL est démarré, puis réessayez.\n\n" + racine.Message,
+            _ => "Une erreur inattendue est survenue :\n\n" + racine.Message
         };
+        MessageBox.Show(message + $"\n\nDétail enregistré dans :\n{FichierJournal}", "Pressing Manager",
+            MessageBoxButton.OK, MessageBoxImage.Warning);
+        e.Handled = true;
 
-        var login = new LoginWindow();
-        MainWindow = login;
-        login.Show();
+        // Erreur au démarrage : aucune fenêtre visible, on quitte au lieu de rester bloqué en arrière-plan.
+        if (!Windows.OfType<Window>().Any(w => w.IsVisible)) Shutdown(1);
+    }
+
+    public static void Journaliser(Exception? e)
+    {
+        if (e is null) return;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(FichierJournal)!);
+            File.AppendAllText(FichierJournal, $"===== {DateTime.Now:yyyy-MM-dd HH:mm:ss} =====\n{e}\n\n");
+        }
+        catch
+        {
+            // Le journal ne doit jamais provoquer lui-même une erreur.
+        }
     }
 }
-

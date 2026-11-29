@@ -1,0 +1,152 @@
+<UserControl x:Class="PressingManager.App.Views.NouvelleCommandeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28">
+            <TextBlock Text="Nouvelle commande" Style="{StaticResource TitrePage}"/>
+            <TextBlock Style="{StaticResource SousTitrePage}">
+                <Run Text="Agence :"/> <Run Text="{Binding Agence, Mode=OneWay}" FontWeight="SemiBold"/>
+                <Run Text=" · Les prix sont ceux du catalogue ; ils ne se modifient pas ici."/>
+            </TextBlock>
+
+            <Border Margin="0,16,0,0" Style="{StaticResource BandeauErreur}" Visibility="{Binding AErreur, Converter={StaticResource VisibleSi}}">
+                <TextBlock Text="{Binding Erreur}" Foreground="{StaticResource Rouge}" TextWrapping="Wrap"/>
+            </Border>
+            <Border Margin="0,16,0,0" Style="{StaticResource BandeauSucces}" Visibility="{Binding AInfo, Converter={StaticResource VisibleSi}}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding Info}" Foreground="{StaticResource Vert}" TextWrapping="Wrap" VerticalAlignment="Center" MaxWidth="700"/>
+                    <Button Margin="12,0,0,0" Style="{StaticResource BoutonLien}" Content="Voir la commande" Command="{Binding VoirCommandeCommand}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 1. Client -->
+            <Border Margin="0,16,0,0" Style="{StaticResource Carte}">
+                <StackPanel>
+                    <TextBlock Text="1. Client" Style="{StaticResource TitreSection}"/>
+                    <StackPanel Visibility="{Binding ClientNonChoisi, Converter={StaticResource VisibleSi}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Style="{StaticResource Champ}" Text="{Binding RechercheClient, UpdateSourceTrigger=PropertyChanged}"/>
+                            <Button Grid.Column="1" Margin="10,0,0,0" Style="{StaticResource BoutonSecondaire}" Content="+ Nouveau client"
+                                    Command="{Binding NouveauClientCommand}"/>
+                        </Grid>
+                        <TextBlock Text="Nom, téléphone ou numéro client (3 caractères minimum). Client absent : « + Nouveau client »."
+                                   Style="{StaticResource Etiquette}"/>
+                        <ListBox ItemsSource="{Binding ClientsTrouves}" SelectedItem="{Binding ClientChoisi, Mode=TwoWay}"
+                                 MaxHeight="180" Margin="0,6,0,0" BorderBrush="{StaticResource BordCarte}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Margin="4,3">
+                                        <Run Text="{Binding Numero, Mode=OneWay}" FontWeight="SemiBold"/>
+                                        <Run Text="{Binding NomComplet, Mode=OneWay}"/>
+                                        <Run Text="{Binding Telephone, Mode=OneWay}" Foreground="#6B7C8F"/>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Visibility="{Binding ClientEstChoisi, Converter={StaticResource VisibleSi}}">
+                        <TextBlock FontSize="15" VerticalAlignment="Center">
+                            <Run Text="{Binding ClientChoisi.Numero, Mode=OneWay}" FontWeight="SemiBold"/>
+                            <Run Text="{Binding ClientChoisi.NomComplet, Mode=OneWay}"/>
+                            <Run Text="{Binding ClientChoisi.Telephone, Mode=OneWay}" Foreground="#6B7C8F"/>
+                        </TextBlock>
+                        <Button Margin="12,0,0,0" Style="{StaticResource BoutonLien}" Content="Changer" Command="{Binding ChangerClientCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 2. Articles -->
+            <Border Margin="0,16,0,0" Style="{StaticResource Carte}">
+                <StackPanel>
+                    <TextBlock Text="2. Articles déposés" Style="{StaticResource TitreSection}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="240"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="90"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Article" Style="{StaticResource Etiquette}"/>
+                            <ComboBox Style="{StaticResource Liste}" ItemsSource="{Binding Articles}" SelectedItem="{Binding ArticleChoisi}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Prestation" Style="{StaticResource Etiquette}"/>
+                            <ComboBox Style="{StaticResource Liste}" ItemsSource="{Binding PrestationsDisponibles}"
+                                      SelectedItem="{Binding PrestationChoisie}" DisplayMemberPath="Prestation"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="Quantité" Style="{StaticResource Etiquette}"/>
+                            <TextBox Style="{StaticResource Champ}" Text="{Binding Quantite, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="6">
+                            <TextBlock Text="Instructions (facultatif)" Style="{StaticResource Etiquette}"/>
+                            <TextBox Style="{StaticResource Champ}" Text="{Binding Instructions, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="{Binding PrixUnitaireTexte}" Margin="0,6,0,0" Foreground="{StaticResource Turquoise}" FontWeight="SemiBold"/>
+
+                    <TextBlock Text="Suppléments" Style="{StaticResource Etiquette}"/>
+                    <ItemsControl ItemsSource="{Binding Supplements}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Libelle}" IsChecked="{Binding Coche}" Margin="0,0,18,4"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Button Margin="0,10,0,0" HorizontalAlignment="Left" Style="{StaticResource BoutonSecondaire}"
+                            Content="+ Ajouter à la commande" Command="{Binding AjouterLigneCommand}"/>
+
+                    <DataGrid Margin="0,14,0,0" Style="{StaticResource Tableau}" ItemsSource="{Binding Lignes}" MinHeight="80">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Article et prestation" Binding="{Binding Libelle, Mode=OneWay}" Width="*"/>
+                            <DataGridTextColumn Header="Quantité" Binding="{Binding QuantiteTexte, Mode=OneWay}" Width="90"/>
+                            <DataGridTextColumn Header="Suppléments" Binding="{Binding SupplementsTexte, Mode=OneWay}" Width="180"/>
+                            <DataGridTextColumn Header="Instructions" Binding="{Binding Instructions, Mode=OneWay}" Width="160"/>
+                            <DataGridTextColumn Header="Estimation" Binding="{Binding MontantEstime, Mode=OneWay, StringFormat={}{0:N0}}" Width="100"/>
+                            <DataGridTemplateColumn Width="80">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource BoutonLien}" Content="Retirer" Foreground="#B91C1C"
+                                                Command="{Binding DataContext.RetirerLigneCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Text="{Binding TotalEstime}" Margin="0,8,0,0" FontWeight="SemiBold" Foreground="{StaticResource TexteFonce}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 3. Retrait -->
+            <Border Margin="0,16,0,0" Style="{StaticResource Carte}">
+                <StackPanel>
+                    <TextBlock Text="3. Retrait" Style="{StaticResource TitreSection}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <StackPanel>
+                            <TextBlock Text="Date de retrait (vide = proposée selon les prestations)" Style="{StaticResource Etiquette}"/>
+                            <DatePicker Width="200" HorizontalAlignment="Left" SelectedDate="{Binding DateRetrait}"/>
+                        </StackPanel>
+                        <CheckBox Margin="30,26,0,0" Content="Livraison à domicile" IsChecked="{Binding Livraison}"/>
+                    </StackPanel>
+                    <TextBlock Text="Observations" Style="{StaticResource Etiquette}"/>
+                    <TextBox Style="{StaticResource ChampMultiligne}" Text="{Binding Observations, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Button Margin="0,16,0,0" HorizontalAlignment="Left" Style="{StaticResource BoutonPrincipal}"
+                            Content="Enregistrer la commande" Command="{Binding EnregistrerCommand}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

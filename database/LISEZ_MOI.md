@@ -14,11 +14,16 @@ Toutes les branches utilisent **la même base PostgreSQL**, décrite par les fic
 | `migrations/003_notifications_internes.sql` | Alertes dans l'application (EF-130 à EF-133) |
 | `migrations/004_rapports_ventes.sql` | Rapports du §4.15 |
 | `migrations/005_journal_sauvegardes.sql` | Historique des sauvegardes, sauvegarde manuelle, alerte en cas d'échec |
+| `migrations/006_clients.sql` | Membre 3 : numéro CL-000001, téléphone normalisé sans doublon, recherche, fusion, historique (EF-30 à EF-34) |
+| `migrations/007_catalogue.sql` | Membre 3 : catégories, unités (pièce, m², kg), délais, suppléments, tarifs datés (EF-40 à EF-45) |
+| `migrations/008_commandes.sql` | Membre 3 : commandes calculées par la base, remises, statuts contrôlés, remise au client, annulation (EF-50 à EF-57) |
+| `migrations/009_articles_non_reclames.sql` | Membre 3 : repérage, dernier avertissement, décision vente / don / destruction |
 | `tests/test_cloisonnement_et_droits.sql` | 21 contrôles automatiques (CV-12, EF-11, EF-150…) |
+| `tests/test_clients_commandes.sql` | 16 contrôles automatiques du Membre 3 |
 | `sauvegarde/` | Sauvegarde nocturne et restauration (voir `sauvegarde/LISEZ_MOI.md`) |
 | `installer_base.ps1` | Installe ou met à jour la base en une commande |
 
-Les numéros de migration **001 à 005 sont pris**. Le prochain est 006 : réservez-le dans le groupe avant d'écrire.
+Les numéros de migration **001 à 009 sont pris**. Le prochain est 010 : réservez-le dans le groupe avant d'écrire.
 
 ## Installer la base sur son PC
 
@@ -35,7 +40,7 @@ powershell -ExecutionPolicy Bypass -File database\installer_base.ps1 -Migrations
 & "C:\Program Files\PostgreSQL\17\bin\psql.exe" -U postgres -d pressing -v ON_ERROR_STOP=1 -f database\tests\test_cloisonnement_et_droits.sql
 ```
 
-La dernière ligne doit afficher « Tous les tests sont passés. ».
+Faites de même avec `database\tests\test_clients_commandes.sql`. Chaque script doit finir par « Tous les tests … sont passés. ».
 
 ## Ce que tout le monde doit savoir
 
@@ -89,6 +94,15 @@ Déroulé de la connexion avec la base :
 3. `auth_enregistrer_succes(...)` ou `auth_enregistrer_echec(...)` (verrouillage après 5 échecs, EF-22) ;
 4. création du `ContexteSession`, puis choix de l'agence avec `OrganisationDepot.AgencesDeTravailAsync()` (EF-13) ;
 5. si `doit_changer_mot_de_passe` : `auth_changer_mot_de_passe(id, HacheurMotDePasse.Hacher(nouveau))`. Cette fonction n'accepte que le compte de la session.
+
+### 5. Clients et commandes (Membre 3)
+
+- **Le poste n'envoie jamais de prix.** On crée une commande avec `CommandeDepot.CreerAsync(clientId, lignes)` : chaque `LigneSaisie` donne l'article, la prestation, la quantité, les instructions et les suppléments. La base lit le tarif en vigueur (celui de l'agence d'abord), calcule suppléments, remises et taxe, numérote la commande (AG01-2026-000123) et étiquette chaque article.
+- **Les statuts suivent le §4.6.3** et la base refuse tout saut : en attente → en traitement → terminée (prête) → livrée ; annulée seulement depuis « en attente » ou « en traitement » ; « non réclamée » (`ABANDONNEE`) seulement après la procédure des articles non réclamés. Chaque changement est inscrit dans `historique_statut_commande`.
+- **Les remises passent par des fonctions.** `commande_appliquer_remise` et `commande_appliquer_recompense` alimentent `remise_exceptionnelle` et `remise_fidelite`, et la base recalcule `montant_remise`. Une valeur écrite directement dans `montant_remise` est écrasée.
+- **La quantité d'une ligne est décimale** (`numeric`) pour les articles au m² ou au kg. Côté C#, on la lit avec `GetDecimal`, pas `GetInt32`.
+- **Client en double :** la création est refusée et `OperationRefuseeException.ClientDoublonId` donne la fiche existante à ouvrir.
+- **Articles non réclamés :** 15 jours après la date de retrait, la commande prête apparaît « à avertir ». L'e-mail part tout seul si le client a consenti ; sinon, on appelle le client et on enregistre l'appel. Après 30 jours de plus, le gérant décide : vente, don ou destruction. Les deux délais se règlent dans `parametre` (`delai_dernier_avertissement_jours`, `non_reclame.delai_decision_jours`). Cette règle n'est pas dans le cahier des charges : elle est à valider avec l'équipe.
 
 ## Conséquences pour les autres branches
 

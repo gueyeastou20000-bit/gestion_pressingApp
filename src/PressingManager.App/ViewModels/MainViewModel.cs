@@ -1,5 +1,8 @@
+using System.Windows;
 using PressingManager.App.Common;
-using PressingManager.Core.Auth;
+using PressingManager.App.Services;
+using PressingManager.Core.Securite;
+using PressingManager.Infrastructure.Notifications;
 
 namespace PressingManager.App.ViewModels;
 
@@ -12,49 +15,52 @@ public class PlaceholderViewModel : ViewModelBase
     public string Title { get; }
 }
 
-/// <summary>ViewModel de la fenêtre principale : menu de gauche + écran affiché à droite.</summary>
+/// <summary>
+/// Fenêtre principale : menu de gauche (selon les droits de l'agence de travail), écran affiché à droite,
+/// compteur d'alertes. Les écrans s'ouvrent les uns les autres par OuvrirNouvelleCommande / OuvrirCommande.
+/// </summary>
 public class MainViewModel : ViewModelBase
 {
     private readonly DashboardViewModel _dashboard;
+    private readonly SurveillanceNotifications _surveillance;
     private ViewModelBase _currentView;
-    private NavItem _selectedNav;
+    private NavItem? _selectedNav;
+    private NavItem[] _navItems = Array.Empty<NavItem>();
+    private int _alertes;
 
-    public MainViewModel(UserSession session)
+    public MainViewModel()
     {
-        Session = session;
-        _dashboard = new DashboardViewModel(session);
-
-        // ------------------------------------------------------------------
-        // TABLEAU DE BORD : chaque membre branche ICI ses vraies valeurs.
-        // N'ajoutez que VOS lignes, sans reformater le fichier (évite les conflits Git).
-        // Exemples :
-        //   _dashboard.SetIndicator("attente", "12");
-        //   _dashboard.SetProgress("En attente", 12, 40);
-        //   _dashboard.AddOrder("CMD-001", "Awa Ndiaye", "En attente", "15 000 FCFA");
-        //   _dashboard.PeriodChanged += periode => { /* recharger selon la période */ };
-        // Clés des cartes : commandes, attente, traitement, pretes, retard, ca, encaisse, reste
-        // Libellés des barres : "En attente", "En traitement", "Prêtes à récupérer"
-        // ------------------------------------------------------------------
-
-        NavItems = new[]
-        {
-            new NavItem("dashboard",  "Tableau de bord"),
-            new NavItem("clients",    "Clients"),
-            new NavItem("commandes",  "Commandes"),
-            new NavItem("production", "Production"),
-            new NavItem("paiements",  "Paiements"),
-            new NavItem("caisse",     "Caisse et dépenses"),
-            new NavItem("rapports",   "Rapports"),
-            new NavItem("parametres", "Paramètres"),
-        };
-
-        _selectedNav = NavItems[0];
+        _dashboard = new DashboardViewModel(SessionApp.Utilisateur!);
+        _dashboard.PeriodChanged += periode => _ = ChargerTableauDeBordAsync();
         _currentView = _dashboard;
+
+        _surveillance = new SurveillanceNotifications(SessionApp.Notifications);
+        _surveillance.NombreNonLuesChange += n => Application.Current?.Dispatcher.Invoke(() => Alertes = n);
+        _surveillance.ErreurSurvenue += _ => { };   // serveur momentanément injoignable : on réessaie au tour suivant
+
+        ChangerAgenceCommand = new RelayCommand(ChangerAgenceAsync);
+        ConstruireMenu();
+        if (SessionApp.Contexte?.EntrepriseId is not null) _surveillance.Demarrer();
+        _ = ChargerTableauDeBordAsync();
     }
 
-    public UserSession Session { get; }
-    public string FullName => Session.FullName;
-    public NavItem[] NavItems { get; }
+    public string FullName => SessionApp.NomComplet;
+    public string AgenceLibelle => SessionApp.AgenceLibelle;
+
+    public NavItem[] NavItems
+    {
+        get => _navItems;
+        private set => SetProperty(ref _navItems, value);
+    }
+
+    public int Alertes
+    {
+        get => _alertes;
+        private set { if (SetProperty(ref _alertes, value)) OnPropertyChanged(nameof(AlertesTexte)); }
+    }
+    public string AlertesTexte => Alertes == 0 ? "Aucune alerte" : Alertes == 1 ? "1 alerte non lue" : $"{Alertes} alertes non lues";
+
+    public RelayCommand ChangerAgenceCommand { get; }
 
     public ViewModelBase CurrentView
     {
@@ -62,7 +68,7 @@ public class MainViewModel : ViewModelBase
         private set => SetProperty(ref _currentView, value);
     }
 
-    public NavItem SelectedNav
+    public NavItem? SelectedNav
     {
         get => _selectedNav;
         set
@@ -73,15 +79,155 @@ public class MainViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Menu selon les permissions dans l'agence de travail.</summary>
+    private void ConstruireMenu()
+    {
+        var items = new List<NavItem> { new("dashboard", "Tableau de bord") };
+        if (SessionApp.A(Permissions.ClientConsulter)) items.Add(new("clients", "Clients"));
+        if (SessionApp.A(Permissions.CommandeCreer) && SessionApp.AgenceTravail is not null) items.Add(new("nouvelle", "Nouvelle commande"));
+        if (SessionApp.A(Permissions.CommandeConsulter)) items.Add(new("commandes", "Commandes"));
+        if (SessionApp.A(Permissions.CommandeConsulter)) items.Add(new("nonreclames", "Articles non réclamés"));
+        if (SessionApp.A(Permissions.CatalogueConsulter)) items.Add(new("catalogue", "Catalogue et prix"));
+        items.Add(new("alertes", "Alertes"));
+        items.Add(new("production", "Production"));
+        items.Add(new("paiements", "Paiements"));
+        items.Add(new("caisse", "Caisse et dépenses"));
+        items.Add(new("rapports", "Rapports"));
+        items.Add(new("parametres", "Paramètres"));
+        NavItems = items.ToArray();
+        _selectedNav = NavItems[0];
+        OnPropertyChanged(nameof(SelectedNav));
+        CurrentView = _dashboard;
+    }
+
     private void Navigate(NavItem item)
     {
-        // Chaque membre branche ICI son écran quand il est prêt, par exemple :
-        //   "clients"   => new ClientsViewModel(Session),
-        //   "commandes" => new CommandesViewModel(Session),
-        CurrentView = item.Key switch
+        ViewModelBase vue = item.Key switch
         {
             "dashboard" => _dashboard,
+            "clients" => new ClientsViewModel(this),
+            "nouvelle" => new NouvelleCommandeViewModel(this, null),
+            "commandes" => new CommandesViewModel(this, null),
+            "nonreclames" => new NonReclamesViewModel(),
+            "catalogue" => new CatalogueViewModel(),
+            "alertes" => new AlertesViewModel(this, _surveillance),
             _ => new PlaceholderViewModel(item.Label)
+        };
+        Afficher(vue);
+        if (vue == _dashboard) _ = ChargerTableauDeBordAsync();
+    }
+
+    private void Afficher(ViewModelBase vue)
+    {
+        CurrentView = vue;
+        if (vue is PageViewModel page) _ = page.ChargerAsync();
+    }
+
+    private void Selectionner(string cle)
+    {
+        _selectedNav = NavItems.FirstOrDefault(n => n.Key == cle);
+        OnPropertyChanged(nameof(SelectedNav));
+    }
+
+    /// <summary>Depuis la fiche client : nouvelle commande pour ce client.</summary>
+    public void OuvrirNouvelleCommande(long? clientId)
+    {
+        Selectionner("nouvelle");
+        Afficher(new NouvelleCommandeViewModel(this, clientId));
+    }
+
+    /// <summary>Depuis une commande : fiche du client.</summary>
+    public void OuvrirClient(long clientId)
+    {
+        Selectionner("clients");
+        Afficher(new ClientsViewModel(this, clientId));
+    }
+
+    /// <summary>Après création, ou depuis l'historique du client : détail d'une commande.</summary>
+    public void OuvrirCommande(long commandeId)
+    {
+        Selectionner("commandes");
+        Afficher(new CommandesViewModel(this, commandeId));
+    }
+
+    private async Task ChangerAgenceAsync()
+    {
+        var agences = await SessionApp.AgencesPossiblesAsync();
+        var proprietaire = await SessionApp.EstProprietaireAsync();
+        if (agences.Count <= 1 && !proprietaire)
+        {
+            MessageBox.Show("Vous n'êtes affecté qu'à une seule agence.", "Pressing Manager");
+            return;
+        }
+        var choix = new Views.ChoixAgenceWindow(agences, proprietaire) { Owner = Application.Current.MainWindow };
+        if (choix.ShowDialog() != true) return;
+        await SessionApp.ChoisirAgenceAsync(choix.AgenceChoisie);
+        OnPropertyChanged(nameof(AgenceLibelle));
+        ConstruireMenu();
+        await _surveillance.RafraichirAsync();
+        await ChargerTableauDeBordAsync();
+    }
+
+    private bool _arrete;
+
+    /// <summary>Arrête la surveillance des alertes (déconnexion ou fermeture). Sans effet la deuxième fois.</summary>
+    public async ValueTask ArreterAsync()
+    {
+        if (_arrete) return;
+        _arrete = true;
+        await _surveillance.DisposeAsync();
+    }
+
+    // ------------------------------------------------------------------ Tableau de bord (vraies valeurs)
+
+    private async Task ChargerTableauDeBordAsync()
+    {
+        if (SessionApp.Contexte?.EntrepriseId is not { } entreprise) return;
+        try
+        {
+            var (debut, fin) = PeriodeDe(_dashboard.SelectedPeriod);
+            var lignes = await TableauBordService.ChargerAsync(entreprise, debut, fin, SessionApp.AgenceTravail?.Id);
+            var devise = lignes.FirstOrDefault()?.Devise ?? SessionApp.Devise;
+
+            long commandes = lignes.Sum(l => l.NbCommandes), attente = lignes.Sum(l => l.EnAttente),
+                 traitement = lignes.Sum(l => l.EnTraitement), pretes = lignes.Sum(l => l.Terminees), retard = lignes.Sum(l => l.EnRetard);
+            _dashboard.SetIndicator("commandes", MoneyFormatter.Number(commandes));
+            _dashboard.SetIndicator("attente", MoneyFormatter.Number(attente));
+            _dashboard.SetIndicator("traitement", MoneyFormatter.Number(traitement));
+            _dashboard.SetIndicator("pretes", MoneyFormatter.Number(pretes));
+            _dashboard.SetIndicator("retard", MoneyFormatter.Number(retard));
+            _dashboard.SetIndicator("ca", MoneyFormatter.Format(lignes.Sum(l => l.ChiffreAffaires), devise));
+            _dashboard.SetIndicator("encaisse", MoneyFormatter.Format(lignes.Sum(l => l.Encaisse), devise));
+            _dashboard.SetIndicator("reste", MoneyFormatter.Format(lignes.Sum(l => l.Reste), devise));
+
+            var enCours = Math.Max(attente + traitement + pretes, 1);
+            _dashboard.SetProgress("En attente", (int)attente, 100.0 * attente / enCours);
+            _dashboard.SetProgress("En traitement", (int)traitement, 100.0 * traitement / enCours);
+            _dashboard.SetProgress("Prêtes à récupérer", (int)pretes, 100.0 * pretes / enCours);
+
+            _dashboard.Orders.Clear();
+            if (SessionApp.A(Permissions.CommandeConsulter))
+            {
+                foreach (var c in await SessionApp.Commandes.RechercherAsync(limite: 8))
+                    _dashboard.AddOrder(c.Numero, c.Client, c.StatutLibelle, MoneyFormatter.Format(c.MontantTotal, c.Devise));
+            }
+            _dashboard.Refresh();
+        }
+        catch (Exception)
+        {
+            // Le tableau de bord reste à zéro si la base ne répond pas ; les autres écrans affichent l'erreur.
+        }
+    }
+
+    private static (DateTimeOffset Debut, DateTimeOffset Fin) PeriodeDe(string periode)
+    {
+        var aujourdhui = new DateTimeOffset(DateTime.Today);
+        return periode switch
+        {
+            "Semaine" => (aujourdhui.AddDays(-(((int)DateTime.Today.DayOfWeek + 6) % 7)), aujourdhui.AddDays(1)),
+            "Mois" => (new DateTimeOffset(new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1)), aujourdhui.AddDays(1)),
+            "Année" => (new DateTimeOffset(new DateTime(DateTime.Today.Year, 1, 1)), aujourdhui.AddDays(1)),
+            _ => (aujourdhui, aujourdhui.AddDays(1))
         };
     }
 }

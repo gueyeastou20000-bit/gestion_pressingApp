@@ -4,20 +4,21 @@ using System.Windows.Media.Animation;
 using PressingManager.App.Services;
 using PressingManager.App.ViewModels;
 using PressingManager.Core.Auth;
+using PressingManager.Core.Securite;
 
 namespace PressingManager.App.Views;
 
 public partial class LoginWindow : Window
 {
     private readonly LoginViewModel _vm;
+    private readonly PostgresAuthService _auth = new();
 
     public LoginWindow()
     {
         InitializeComponent();
 
-        // TEMPORAIRE : service de démonstration (admin / admin123).
-        // À l'étape suivante, on le remplace par le vrai service branché sur la base.
-        _vm = new LoginViewModel(new FakeAuthService());
+        // Connexion réelle par la base PostgreSQL (database/LISEZ_MOI.md)
+        _vm = new LoginViewModel(_auth);
         DataContext = _vm;
 
         _vm.LoginSucceeded += OnLoginSucceeded;
@@ -26,13 +27,76 @@ public partial class LoginWindow : Window
         Loaded += (_, _) => UserBox.Focus();
     }
 
-    private void OnLoginSucceeded(UserSession session)
+    private async void OnLoginSucceeded(UserSession session)
     {
-        // Ouvre la fenêtre principale (menu + tableau de bord)
-        var main = new MainWindow(session);
-        Application.Current.MainWindow = main;
-        main.Show();
-        Close();
+        try
+        {
+            SessionApp.Ouvrir(session);
+
+            // 1. Mot de passe provisoire : à changer avant d'aller plus loin
+            if (_auth.DoitChangerMotDePasse)
+            {
+                var fenetre = new ChangerMotDePasseWindow { Owner = this };
+                if (fenetre.ShowDialog() != true || fenetre.NouveauMotDePasse is null)
+                {
+                    SessionApp.Fermer();
+                    return;
+                }
+                await SessionApp.ChangerMotDePasseAsync(fenetre.NouveauMotDePasse);
+            }
+
+            // 2. Agence de travail (EF-13)
+            if (session.CompanyId is not null)
+            {
+                var agences = await SessionApp.AgencesPossiblesAsync();
+                var proprietaire = await SessionApp.EstProprietaireAsync();
+
+                if (agences.Count == 0 && !proprietaire)
+                {
+                    MessageBox.Show("Vous n'êtes affecté à aucune agence. Adressez-vous à votre responsable.",
+                        "Pressing Manager", MessageBoxButton.OK, MessageBoxImage.Information);
+                    SessionApp.Fermer();
+                    return;
+                }
+                if (agences.Count == 1 && !proprietaire)
+                {
+                    await SessionApp.ChoisirAgenceAsync(agences[0]);
+                }
+                else if (agences.Count == 0)
+                {
+                    await SessionApp.ChoisirAgenceAsync(null);   // propriétaire d'une entreprise sans agence : il crée la première
+                }
+                else
+                {
+                    var choix = new ChoixAgenceWindow(agences, proposerToutes: proprietaire) { Owner = this };
+                    if (choix.ShowDialog() != true)
+                    {
+                        SessionApp.Fermer();
+                        return;
+                    }
+                    await SessionApp.ChoisirAgenceAsync(choix.AgenceChoisie);
+                }
+            }
+            else
+            {
+                await SessionApp.ChoisirAgenceAsync(null);   // administrateur de la plateforme
+            }
+
+            var main = new MainWindow();
+            Application.Current.MainWindow = main;
+            main.Show();
+            Close();
+        }
+        catch (OperationRefuseeException e)
+        {
+            SessionApp.Fermer();
+            MessageBox.Show(e.Message, "Pressing Manager", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        catch (Exception e)
+        {
+            SessionApp.Fermer();
+            MessageBox.Show("Connexion impossible : " + e.Message, "Pressing Manager", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 
     private void OnLoginFailed()

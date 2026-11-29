@@ -34,6 +34,7 @@ public static class Permissions
     public const string CommandeRemettre = "COMMANDE_REMETTRE";
     public const string CommandeRemettreAvecSolde = "COMMANDE_REMETTRE_AVEC_SOLDE";
     public const string RemiseExceptionnelle = "REMISE_EXCEPTIONNELLE";
+    public const string ArticleNonReclameDecider = "ARTICLE_NON_RECLAME_DECIDER";
     // Production
     public const string ProductionConsulter = "PRODUCTION_CONSULTER";
     public const string ProductionMettreAJour = "PRODUCTION_METTRE_A_JOUR";

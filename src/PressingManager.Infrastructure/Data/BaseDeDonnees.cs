@@ -89,11 +89,11 @@ public static class BaseDeDonnees
                 var message = pg.MessageText.StartsWith("Vous ", StringComparison.Ordinal) || pg.MessageText.StartsWith("Opération", StringComparison.Ordinal)
                     ? pg.MessageText
                     : "Vous n'avez pas l'autorisation d'effectuer cette opération.";
-                return new OperationRefuseeException(message, estDroitManquant: true, pg);
+                return new OperationRefuseeException(message, estDroitManquant: true, pg, pg.Detail);
             }
             if (pg.SqlState == PostgresErrorCodes.RaiseException)
             {
-                return new OperationRefuseeException(pg.MessageText, estDroitManquant: false, pg);
+                return new OperationRefuseeException(pg.MessageText, estDroitManquant: false, pg, pg.Detail);
             }
         }
         return erreur;
