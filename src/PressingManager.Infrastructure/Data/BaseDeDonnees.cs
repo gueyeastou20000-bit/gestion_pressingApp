@@ -13,15 +13,13 @@ public static class BaseDeDonnees
     /// <summary>Variable d'environnement contenant la chaîne de connexion (même nom que le service d'e-mails).</summary>
     public const string VariableConnexion = "PRESSING_CONNECTION";
 
-    /// <summary>Valeur utilisée si la variable n'est pas définie : base locale de développement.</summary>
-    private const string ConnexionParDefaut =
-        "Host=localhost;Port=5432;Database=pressing;Username=pressing_app;Password=pressing_app_dev";
-
-    /// <summary>Chaîne de connexion : variable d'environnement si elle existe, sinon base locale de développement.</summary>
+    /// <summary>Chaîne fournie par la configuration de l'installation.</summary>
     public static string ChaineConnexion()
     {
         var valeur = Environment.GetEnvironmentVariable(VariableConnexion);
-        return string.IsNullOrWhiteSpace(valeur) ? ConnexionParDefaut : valeur;
+        if (string.IsNullOrWhiteSpace(valeur))
+            throw new InvalidOperationException("La connexion PostgreSQL n'est pas configurée. Lancez la configuration initiale.");
+        return valeur;
     }
 
     /// <summary>Crée la source de connexions. À appeler une seule fois, puis à partager.</summary>

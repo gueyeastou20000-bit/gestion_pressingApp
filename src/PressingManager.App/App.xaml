@@ -1,8 +1,7 @@
-﻿<Application x:Class="PressingManager.App.App"
+<Application x:Class="PressingManager.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:PressingManager.App"
-             StartupUri="Views/LoginWindow.xaml">
+             xmlns:local="clr-namespace:PressingManager.App">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

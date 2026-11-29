@@ -2,6 +2,8 @@ using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using Npgsql;
+using PressingManager.App.Services;
+using PressingManager.App.Views;
 using PressingManager.Core.Securite;
 
 namespace PressingManager.App;
@@ -18,6 +20,29 @@ public partial class App : Application
         DispatcherUnhandledException += OnErreurNonGeree;
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Journaliser(e.ExceptionObject as Exception);
         TaskScheduler.UnobservedTaskException += (_, e) => { Journaliser(e.Exception); e.SetObserved(); };
+    }
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        var parametres = ConfigurationConnexion.Charger();
+        if (parametres is null)
+        {
+            var configuration = new ConfigurationConnexionWindow();
+            if (configuration.ShowDialog() != true)
+            {
+                Shutdown(0);
+                return;
+            }
+        }
+        else
+        {
+            ConfigurationConnexion.Activer(parametres);
+        }
+
+        var login = new LoginWindow();
+        MainWindow = login;
+        login.Show();
     }
 
     private void OnErreurNonGeree(object sender, DispatcherUnhandledExceptionEventArgs e)
