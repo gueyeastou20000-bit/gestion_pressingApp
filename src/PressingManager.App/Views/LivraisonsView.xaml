@@ -1,0 +1,93 @@
+<UserControl x:Class="PressingManager.App.Views.LivraisonsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <Border Style="{StaticResource BandeauErreur}" Visibility="{Binding AErreur, Converter={StaticResource VisibleSi}}">
+                <TextBlock Text="{Binding Erreur}" Foreground="{StaticResource Rouge}" TextWrapping="Wrap"/>
+            </Border>
+            <Border Style="{StaticResource BandeauSucces}" Visibility="{Binding AInfo, Converter={StaticResource VisibleSi}}">
+                <TextBlock Text="{Binding Info}" Foreground="{StaticResource Vert}" TextWrapping="Wrap"/>
+            </Border>
+        </StackPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Livraisons" Style="{StaticResource TitrePage}"/>
+                    <TextBlock Text="Demandez, affectez et confirmez les livraisons de l'agence." Style="{StaticResource SousTitrePage}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Style="{StaticResource BoutonPrincipal}" Content="+ Nouvelle livraison"
+                            Click="Demander_Click" Margin="0,0,8,0"/>
+                    <Button Style="{StaticResource BoutonSecondaire}" Content="Actualiser"
+                            Command="{Binding ActualiserCommand}"/>
+                </StackPanel>
+            </Grid>
+
+            <Border Grid.Row="1" Style="{StaticResource Carte}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="FiltreStatut" Grid.Column="0" Style="{StaticResource Liste}"
+                                  SelectionChanged="FiltreStatut_SelectionChanged">
+                            <ComboBoxItem Content="Toutes" Tag="{x:Null}" IsSelected="True"/>
+                            <ComboBoxItem Content="À assigner" Tag="DEMANDEE"/>
+                            <ComboBoxItem Content="En cours" Tag="ASSIGNEE"/>
+                            <ComboBoxItem Content="Livrées" Tag="LIVREE"/>
+                            <ComboBoxItem Content="Non livrées" Tag="NON_LIVREE"/>
+                        </ComboBox>
+                    </Grid>
+
+                    <TextBlock Grid.Row="1" Style="{StaticResource Etiquette}" Margin="0,8,0,8">
+                        <Run Text="Frais et informations de livraison — la base contrôle les droits et les statuts."/>
+                    </TextBlock>
+
+                    <DataGrid Grid.Row="2" x:Name="Grille" Style="{StaticResource Tableau}"
+                              ItemsSource="{Binding Livraisons}" SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="N°" Binding="{Binding Id, Mode=OneWay}" Width="60"/>
+                            <DataGridTextColumn Header="Commande" Binding="{Binding NumeroCommande, Mode=OneWay}" Width="150"/>
+                            <DataGridTextColumn Header="Client" Binding="{Binding Client, Mode=OneWay}" Width="*"/>
+                            <DataGridTextColumn Header="Zone" Binding="{Binding Zone, Mode=OneWay}" Width="130"/>
+                            <DataGridTextColumn Header="Adresse" Binding="{Binding Adresse, Mode=OneWay}" Width="*"/>
+                            <DataGridTextColumn Header="Livreur" Binding="{Binding Livreur, Mode=OneWay}" Width="130"/>
+                            <DataGridTextColumn Header="Statut" Binding="{Binding Statut, Mode=OneWay}" Width="110"/>
+                            <DataGridTextColumn Header="Frais" Binding="{Binding Prix, Mode=OneWay, StringFormat={}{0:N0}}" Width="90"/>
+                            <DataGridTextColumn Header="Réceptionnaire" Binding="{Binding NomReceptionnaire, Mode=OneWay}" Width="130"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button x:Name="AffecterButton" Style="{StaticResource BoutonSecondaire}" Content="Affecter un livreur…"
+                                Click="Affecter_Click" Margin="0,0,8,0"/>
+                        <Button x:Name="ConfirmerButton" Style="{StaticResource BoutonPrincipal}" Content="Confirmer la remise…"
+                                Click="Confirmer_Click" Margin="0,0,8,0"/>
+                        <Button x:Name="AnnulerButton" Style="{StaticResource BoutonDanger}" Content="Annuler la livraison…"
+                                Click="Annuler_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

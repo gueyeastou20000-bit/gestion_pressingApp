@@ -36,7 +36,7 @@ public class MainViewModel : ViewModelBase
 
         _surveillance = new SurveillanceNotifications(SessionApp.Notifications);
         _surveillance.NombreNonLuesChange += n => Application.Current?.Dispatcher.Invoke(() => Alertes = n);
-        _surveillance.ErreurSurvenue += _ => { };   // serveur momentanément injoignable : on réessaie au tour suivant
+        _surveillance.ErreurSurvenue += _ => { };
 
         ChangerAgenceCommand = new RelayCommand(ChangerAgenceAsync);
         ConstruireMenu();
@@ -79,7 +79,7 @@ public class MainViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Menu selon les permissions dans l'agence de travail.</summary>
+    /// <summary>Menu selon les permissions dans l'agence de travail (CDC §7.4, EF-152).</summary>
     private void ConstruireMenu()
     {
         var items = new List<NavItem> { new("dashboard", "Tableau de bord") };
@@ -88,6 +88,13 @@ public class MainViewModel : ViewModelBase
         if (SessionApp.A(Permissions.CommandeConsulter)) items.Add(new("commandes", "Commandes"));
         if (SessionApp.A(Permissions.CommandeConsulter)) items.Add(new("nonreclames", "Articles non réclamés"));
         if (SessionApp.A(Permissions.CatalogueConsulter)) items.Add(new("catalogue", "Catalogue et prix"));
+
+        // Membre 5 — Livraisons
+        if (SessionApp.A(Permissions.LivraisonDemander)
+            || SessionApp.A(Permissions.LivraisonAffecter)
+            || SessionApp.A(Permissions.LivraisonExecuter))
+            items.Add(new("livraisons", "Livraisons"));
+
         items.Add(new("alertes", "Alertes"));
         items.Add(new("production", "Production"));
         items.Add(new("paiements", "Paiements"));
@@ -111,6 +118,7 @@ public class MainViewModel : ViewModelBase
             "nonreclames" => new NonReclamesViewModel(),
             "catalogue" => new CatalogueViewModel(),
             "alertes" => new AlertesViewModel(this, _surveillance),
+            "livraisons" => new LivraisonsViewModel(),
             _ => new PlaceholderViewModel(item.Label)
         };
         Afficher(vue);

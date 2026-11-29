@@ -32,6 +32,12 @@
         <DataTemplate DataType="{x:Type vm:AlertesViewModel}">
             <views:AlertesView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:LivraisonsViewModel}">
+            <views:LivraisonsView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:JournalEmailViewModel}">
+            <views:JournalEmailView/>
+        </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:PlaceholderViewModel}">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">

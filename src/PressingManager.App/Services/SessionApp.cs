@@ -5,20 +5,15 @@ using PressingManager.Infrastructure.Catalogue;
 using PressingManager.Infrastructure.Clients;
 using PressingManager.Infrastructure.Commandes;
 using PressingManager.Infrastructure.Data;
+using PressingManager.Infrastructure.Livraisons;
 using PressingManager.Infrastructure.Notifications;
 using PressingManager.Infrastructure.Organisation;
 using PressingManager.Infrastructure.Rapports;
 
 namespace PressingManager.App.Services;
 
-/// <summary>
-/// Session de l'application : connexion à la base (une seule source pour tout le programme),
-/// utilisateur connecté, agence de travail et permissions. Les écrans prennent leurs dépôts ici :
-/// chaque dépôt ouvre ses connexions avec le contexte courant (cloisonnement des entreprises).
-/// </summary>
 public static class SessionApp
 {
-    /// <summary>Connexion à la base : variable PRESSING_CONNECTION, sinon base locale de développement.</summary>
     public static NpgsqlDataSource Source { get; } = BaseDeDonnees.CreerSource();
 
     public static UserSession? Utilisateur { get; private set; }
@@ -30,12 +25,10 @@ public static class SessionApp
     public static string AgenceLibelle => AgenceTravail is null ? "Toutes les agences" : $"{AgenceTravail.Code} – {AgenceTravail.Nom}";
     public static string Devise => AgenceTravail?.DeviseCode ?? "XAF";
 
-    /// <summary>Vrai si l'utilisateur a cette permission dans son agence de travail.</summary>
     public static bool A(string codePermission) => CodesPermissions.Contains(codePermission);
 
     private static ContexteSession? ContexteCourant() => Contexte;
 
-    // Dépôts (légers : on peut en créer autant que nécessaire)
     public static OrganisationDepot Organisation => new(Source, ContexteCourant);
     public static ClientDepot Clients => new(Source, ContexteCourant);
     public static CatalogueDepot Catalogue => new(Source, ContexteCourant);
@@ -43,8 +36,8 @@ public static class SessionApp
     public static NonReclameDepot NonReclames => new(Source, ContexteCourant);
     public static NotificationDepot Notifications => new(Source, ContexteCourant);
     public static RapportDepot Rapports => new(Source, ContexteCourant);
+    public static PostgresLivraisonRepository Livraisons => new(Source, ContexteCourant);
 
-    /// <summary>Après une connexion réussie : contexte sans agence (choix de l'agence ensuite).</summary>
     public static void Ouvrir(UserSession utilisateur)
     {
         Utilisateur = utilisateur;
@@ -54,10 +47,8 @@ public static class SessionApp
             Environment.MachineName);
     }
 
-    /// <summary>Agences où l'utilisateur peut travailler (EF-13).</summary>
     public static Task<List<Agence>> AgencesPossiblesAsync() => Organisation.AgencesDeTravailAsync();
 
-    /// <summary>Fixe l'agence de travail (nulle = toute l'entreprise, pour le propriétaire) et recharge les droits.</summary>
     public static async Task ChoisirAgenceAsync(Agence? agence)
     {
         if (Contexte is null) throw new InvalidOperationException("Aucune session ouverte.");
@@ -66,7 +57,6 @@ public static class SessionApp
         CodesPermissions = await Organisation.MesPermissionsAsync();
     }
 
-    /// <summary>Vrai si l'utilisateur connecté a le rôle Propriétaire (accès à toute l'entreprise).</summary>
     public static async Task<bool> EstProprietaireAsync()
     {
         if (Contexte is null) return false;
@@ -76,7 +66,6 @@ public static class SessionApp
         return await commande.ExecuteScalarAsync() is true;
     }
 
-    /// <summary>Changement de son propre mot de passe (premier mot de passe provisoire, EF-23).</summary>
     public static async Task ChangerMotDePasseAsync(string nouveau)
     {
         if (Contexte is null) throw new InvalidOperationException("Aucune session ouverte.");

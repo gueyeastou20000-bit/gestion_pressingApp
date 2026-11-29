@@ -1,7 +1,7 @@
-using Npgsql;
+﻿using Npgsql;
 using PressingManager.Core.Livraisons;
-using PressingManager.Infrastructure.Data;
 using PressingManager.Core.Securite;
+using PressingManager.Infrastructure.Data;
 
 namespace PressingManager.Infrastructure.Livraisons;
 
@@ -45,30 +45,35 @@ public sealed class PostgresLivraisonRepository : DepotBase, ILivraisonRepositor
         await ListeAsync(@"
             SELECT z.id, z.nom, t.prix, t.devise_code
               FROM zone_livraison z
-              LEFT JOIN LATERAL prix_livraison_zone(z.id) t ON true
-             WHERE z.actif ORDER BY z.nom",
-            r => new ZoneChoix(r.GetInt64(0), r.GetString(1), r.IsDBNull(2) ? null : r.GetDecimal(2), Texte(r, "devise_code")), ct);
+              LEFT JOIN LATERAL tarif_livraison_courant(z.id, current_date) t ON true
+             WHERE z.actif
+             ORDER BY z.nom",
+            r => new ZoneChoix(r.GetInt64(0), r.GetString(1),
+                r.IsDBNull(2) ? null : r.GetDecimal(2), Texte(r, "devise_code")), ct);
 
     public async Task<IReadOnlyList<LivreurChoix>> LivreursAsync(CancellationToken ct = default) =>
         await ListeAsync("SELECT id, nom, email FROM livreur WHERE actif ORDER BY nom",
             r => new LivreurChoix(r.GetInt64(0), r.GetString(1), r.GetString(2)), ct);
 
-    public async Task<long> DemanderAsync(long commandeId, long zoneId, string adresse, CancellationToken ct = default) =>
-        await ValeurAsync<long>("SELECT demander_livraison(@commande, @zone, @adresse)", ct,
+    // ValeurAsync<long> retourne Task<long> (pas Task<long?>) : pas de ?? ici.
+    public Task<long> DemanderAsync(long commandeId, long zoneId, string adresse, CancellationToken ct = default) =>
+        ValeurAsync<long>("SELECT demander_livraison(@commande::bigint, @zone::bigint, @adresse::text)", ct,
             ("commande", commandeId), ("zone", zoneId), ("adresse", adresse));
 
     public Task<string?> AssignerAsync(long livraisonId, long livreurId, CancellationToken ct = default) =>
-        ValeurAsync<string>("SELECT assigner_livreur(@livraison, @livreur)", ct,
+        ValeurAsync<string>("SELECT assigner_livreur(@livraison::bigint, @livreur::bigint)", ct,
             ("livraison", livraisonId), ("livreur", livreurId));
 
     public async Task<string> ConfirmerAsync(long livraisonId, string? code, byte[]? signature, string receptionnaire,
         bool autoriserSolde, string? motif, CancellationToken ct = default) =>
-        await ValeurAsync<string>("SELECT confirmer_livraison(@livraison, @code, @receptionnaire, @signature, @autoriser, @motif)", ct,
-            ("livraison", livraisonId), ("code", code), ("receptionnaire", receptionnaire), ("signature", signature),
-            ("autoriser", autoriserSolde), ("motif", motif)) ?? "";
+        await ValeurAsync<string>(
+            "SELECT confirmer_livraison(@livraison::bigint, @code::text, @receptionnaire::text, @signature::bytea, @autoriser::boolean, @motif::text)",
+            ct,
+            ("livraison", livraisonId), ("code", code), ("receptionnaire", receptionnaire),
+            ("signature", signature), ("autoriser", autoriserSolde), ("motif", motif)) ?? "";
 
     public async Task AnnulerAsync(long livraisonId, string motif, CancellationToken ct = default) =>
-        _ = await ExecuterAsync("SELECT annuler_livraison(@livraison, @motif)", ct,
+        _ = await ExecuterAsync("SELECT annuler_livraison(@livraison::bigint, @motif::text)", ct,
             ("livraison", livraisonId), ("motif", motif));
 
     private static LivraisonLigne LireLivraison(NpgsqlDataReader r) => new(
