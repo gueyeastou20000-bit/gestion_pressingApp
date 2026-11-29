@@ -3,7 +3,7 @@
 **Destinataire : Membre 2** (à lire avant de relier ses modules à la base)
 **Base :** PostgreSQL 17, base `pressing` (restaurée depuis `pressing.backup`, 34 tables au départ)
 **Référence :** Cahier des charges v1.0 du 27 novembre 2026 (EF, RG, CV cités ci-dessous)
-**Scripts à appliquer, dans l'ordre :** `07` → `08` → `09` → `10` → `11` → `12` (chacun une seule fois, d'un seul bloc, F5 sans sélection)
+**Scripts à appliquer, dans l'ordre :** `07` → `08` → `09` → `10` → `11` → `12` → `13` → `15` → `16` → `17` → `18` → `19` → `20` (chacun une seule fois, d'un seul bloc, F5 sans sélection)
 
 ---
 
@@ -17,8 +17,15 @@
 | 10 | Met la fidélité en conformité avec le CDC (éligibilité, annulation, expiration, historique) | Exécuté chez moi |
 | 11 | Crée `configuration_smtp` : un SMTP par entreprise, mot de passe chiffré AES-256-GCM (clé hors base, variable `PRESSING_CLE_SECRETS`) — RG-76 | Exécuté chez moi |
 | 12 | Reprise des e-mails conforme au CDC : délais 1, 5, 15, 60 min puis 6 h ; `email_reporter` (report sans compter d'essai) ; `email_renvoyer` (renvoi manuel, EF-145) ; vue `v_email_journal` sans contenu des messages | Testé sur copie simplifiée, **à exécuter sur la vraie base** |
+| 13 | Fonctions d'authentification : tentative de connexion, succès, échec (verrouillage 5 échecs / 15 min paramétrable), changement et réinitialisation du mot de passe, journal de connexion (EF-20 à EF-24) | Testé sur copie simplifiée, **à exécuter sur la vraie base** |
+| 15 | Annulation d'une livraison (`annuler_livraison`), statut d'e-mail `ANNULE` | Idem |
+| 16 | Modèles d'e-mail modifiables par entreprise, avec catalogue de variables et contrôles (§4.14.3) | Idem |
+| 17 | Statuts de livraison du CDC (vue `v_livraison_etat`), historique `livraison_historique`, démarrage, échec avec motif, replanification (tentative + 1) | Idem |
+| 18 | Livreur : téléphone, moyen de transport, lien utilisateur, affectation aux agences (RG-57) ; une réaffectation annule l'ancien code | Idem |
+| 19 | Adresse détaillée, créneaux, zones par agence, gratuité au seuil, tarif exceptionnel, tarifs sans chevauchement, liste du jour du livreur | Idem |
+| 20 | Montants des tables du Membre 5 en `numeric(18,2)` | Idem |
 
-La base passe de **34 à 43 tables**. Les scripts 07 à 12 créent des objets, mais ne touchent aux données existantes que de deux façons : les livraisons déjà assignées repartent à « à assigner » (scripts 08 et 09), et les récompenses existantes reçoivent une date d'expiration (script 10).
+La base passe de **34 à 43 tables**. Les scripts 07 à 20 créent des objets, mais ne touchent aux données existantes que de deux façons : les livraisons déjà assignées repartent à « à assigner » (scripts 08 et 09), et les récompenses existantes reçoivent une date d'expiration (script 10).
 
 ---
 

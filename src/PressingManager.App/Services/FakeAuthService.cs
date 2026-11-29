@@ -56,4 +56,14 @@ public class FakeAuthService : IAuthService
             $"Identifiant ou mot de passe incorrect. Il vous reste {remaining} tentative(s).",
             remaining);
     }
+
+    public Task ChangerMotDePasseAsync(long utilisateurId, string ancienMotDePasse, string nouveauMotDePasse, CancellationToken cancellationToken = default)
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task ReinitialiserMotDePasseAsync(long utilisateurId, string motDePasseProvisoire, CancellationToken cancellationToken = default)
+    {
+        return Task.CompletedTask;
+    }
 }

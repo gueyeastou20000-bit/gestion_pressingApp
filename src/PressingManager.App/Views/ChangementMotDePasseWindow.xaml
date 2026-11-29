@@ -1,0 +1,53 @@
+<Window x:Class="PressingManager.App.Views.ChangementMotDePasseWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Changement obligatoire de mot de passe"
+        Width="440" Height="420"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" FontFamily="Segoe UI">
+
+    <Border Background="White" CornerRadius="16" BorderBrush="#E2E8F0" BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect Color="#0F2A3F" Opacity="0.25" BlurRadius="25" ShadowDepth="8" Direction="270"/>
+        </Border.Effect>
+
+        <Grid Margin="32">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Titre et sous-titre -->
+            <StackPanel Grid.Row="0" Margin="0,0,0,16">
+                <TextBlock Text="Nouveau mot de passe requis" FontSize="18" FontWeight="Bold" Foreground="{StaticResource InkBrush}"/>
+                <TextBlock Text="Pour des raisons de sécurité, vous devez définir votre mot de passe (8 caractères minimum)."
+                           FontSize="12.5" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+            </StackPanel>
+
+            <!-- Champs de saisie -->
+            <StackPanel Grid.Row="1">
+                <TextBlock Text="Nouveau mot de passe" Style="{StaticResource FieldLabel}"/>
+                <Border Style="{StaticResource FieldBox}" Margin="0,0,0,14">
+                    <PasswordBox x:Name="NouveauBox" Style="{StaticResource FieldPasswordBox}"/>
+                </Border>
+
+                <TextBlock Text="Confirmer le mot de passe" Style="{StaticResource FieldLabel}"/>
+                <Border Style="{StaticResource FieldBox}" Margin="0,0,0,14">
+                    <PasswordBox x:Name="ConfirmationBox" Style="{StaticResource FieldPasswordBox}"/>
+                </Border>
+
+                <TextBlock x:Name="ErreurText" Foreground="{StaticResource DangerBrush}" FontSize="12.5"
+                           TextWrapping="Wrap" Visibility="Collapsed" Margin="0,0,0,10"/>
+            </StackPanel>
+
+            <!-- Boutons -->
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                <Button Content="Annuler" Width="100" Height="40" Margin="0,0,10,0" Click="Annuler_Click"
+                        Background="#F1F5F9" Foreground="{StaticResource InkBrush}" BorderThickness="0" Cursor="Hand"/>
+                <Button Content="Enregistrer" Width="130" Height="40" Style="{StaticResource PrimaryButton}" Click="Enregistrer_Click"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

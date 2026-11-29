@@ -15,12 +15,12 @@ if (args.Length > 0 && args[0] == "generer-cle")
     return 0;
 }
 
-var connexion = Environment.GetEnvironmentVariable("PRESSING_CONNECTION");
-var cle = Environment.GetEnvironmentVariable("PRESSING_CLE_SECRETS");
-if (string.IsNullOrWhiteSpace(connexion)) { Console.Error.WriteLine("Variable PRESSING_CONNECTION manquante (chaîne de connexion PostgreSQL)."); return 1; }
-if (string.IsNullOrWhiteSpace(cle)) { Console.Error.WriteLine("Variable PRESSING_CLE_SECRETS manquante. Lancez d'abord : dotnet run -- generer-cle"); return 1; }
+var connexion = PressingManager.Infrastructure.GestionnaireConfiguration.ObtenirChaineConnexion();
+var cle = PressingManager.Infrastructure.GestionnaireConfiguration.ObtenirCleSecrets();
+if (string.IsNullOrWhiteSpace(connexion)) { Console.Error.WriteLine("Configuration de connexion PostgreSQL manquante (variable PRESSING_CONNECTION ou fichier connexion.json)."); return 1; }
+if (string.IsNullOrWhiteSpace(cle)) { Console.Error.WriteLine("Variable PRESSING_CLE_SECRETS ou clé configurée manquante. Lancez d'abord : dotnet run -- generer-cle"); return 1; }
 
-var entrepriseId = long.TryParse(Environment.GetEnvironmentVariable("PRESSING_ENTREPRISE"), out var e) ? e : 1;
+var entrepriseId = PressingManager.Infrastructure.GestionnaireConfiguration.ObtenirEntrepriseId();
 void Journal(string m) => Console.WriteLine($"{DateTime.Now:HH:mm:ss}  {m}");
 
 await using var source = NpgsqlDataSource.Create(connexion);

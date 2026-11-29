@@ -1,0 +1,24 @@
+<Window x:Class="PressingManager.App.Views.ChoixAgenceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Choisir l'agence de travail"
+        Width="420" Height="340" WindowStartupLocation="CenterOwner"
+        Background="#F4F7FA" FontFamily="Segoe UI" ResizeMode="NoResize">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Choisissez l'agence dans laquelle vous travaillez :"
+                   FontSize="14" FontWeight="SemiBold" Margin="0,0,0,12" TextWrapping="Wrap"/>
+
+        <ListBox Grid.Row="1" x:Name="ListeAgences" DisplayMemberPath="Nom" Margin="0,0,0,12"/>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Annuler" Width="110" Margin="0,0,8,0" Click="Annuler_Click"/>
+            <Button Content="Choisir" Width="110" IsDefault="True" Click="Choisir_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

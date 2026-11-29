@@ -24,7 +24,9 @@ public sealed record UserSession(
     string UserName,
     string FullName,
     long? CompanyId,
-    bool IsPlatformAdmin);
+    bool IsPlatformAdmin,
+    bool MustChangePassword = false,
+    long? AgencyId = null);
 
 /// <summary>Résultat d'une tentative de connexion.</summary>
 public sealed record AuthResult(

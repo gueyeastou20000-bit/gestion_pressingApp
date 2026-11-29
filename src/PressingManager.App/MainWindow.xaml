@@ -14,6 +14,10 @@
             <views:DashboardView/>
         </DataTemplate>
 
+        <DataTemplate DataType="{x:Type vm:LivraisonsViewModel}">
+            <views:LivraisonsView/>
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type vm:PlaceholderViewModel}">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                 <TextBlock Text="{Binding Title, Mode=OneWay}" FontSize="26" FontWeight="Bold"
@@ -142,7 +146,23 @@
                 </StackPanel>
             </Grid>
         </Border>
-
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Border Grid.Row="0" Background="White" Padding="20,12" BorderBrush="#E0E6EC" BorderThickness="0,0,0,1">
+                <DockPanel>
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                        <TextBlock Text="{Binding AgenceCouranteNom, TargetNullValue='Administration plateforme'}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                        <Button Content="Changer d'agence" Click="ChangerAgence_Click" Margin="0,0,8,0"/>
+                        <Button Content="Se déconnecter" Click="Logout_Click"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding FullName}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Border>
+            <ContentControl Grid.Row="1" Content="{Binding CurrentView}"/>
+        </Grid>
         <!-- ================= ZONE DE CONTENU ================= -->
         <ContentControl Grid.Column="1" Content="{Binding CurrentView}"/>
     </Grid>
