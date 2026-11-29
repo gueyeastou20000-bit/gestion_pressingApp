@@ -4,8 +4,8 @@
         Title="Pressing Manager - Connexion"
         Width="940" Height="600"
         WindowStartupLocation="CenterScreen"
-        WindowStyle="None" AllowsTransparency="True"
-        Background="Transparent" ResizeMode="NoResize"
+        WindowStyle="None" AllowsTransparency="False"
+        Background="White" ResizeMode="NoResize"
         FontFamily="Segoe UI" UseLayoutRounding="True">
 
     <Window.Resources>
