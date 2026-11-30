@@ -28,7 +28,7 @@
                     <TextBlock Text="Demandez, affectez et confirmez les livraisons de l'agence." Style="{StaticResource SousTitrePage}"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Button Style="{StaticResource BoutonPrincipal}" Content="+ Nouvelle livraison"
+                    <Button x:Name="DemanderButton" Style="{StaticResource BoutonPrincipal}" Content="+ Nouvelle livraison"
                             Click="Demander_Click" Margin="0,0,8,0"/>
                     <Button Style="{StaticResource BoutonSecondaire}" Content="Actualiser"
                             Command="{Binding ActualiserCommand}"/>

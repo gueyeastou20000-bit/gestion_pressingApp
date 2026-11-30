@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Controls;
 using PressingManager.App.ViewModels;
 using PressingManager.Core.Livraisons;
@@ -12,7 +12,18 @@ public partial class LivraisonsView : UserControl
     public LivraisonsView()
     {
         InitializeComponent();
-        DataContextChanged += (_, e) => _vm = e.NewValue as LivraisonsViewModel;
+        DataContextChanged += (_, e) =>
+        {
+            _vm = e.NewValue as LivraisonsViewModel;
+            if (_vm is null) return;
+            Visibility Demander() => _vm.PeutDemander ? Visibility.Visible : Visibility.Collapsed;
+            Visibility Affecter() => _vm.PeutAffecter ? Visibility.Visible : Visibility.Collapsed;
+            Visibility Executer() => _vm.PeutExecuter ? Visibility.Visible : Visibility.Collapsed;
+            DemanderButton.Visibility = Demander();
+            AffecterButton.Visibility = Affecter();
+            ConfirmerButton.Visibility = Executer();
+            AnnulerButton.Visibility = _vm.PeutAnnuler ? Visibility.Visible : Visibility.Collapsed;
+        };
     }
 
     private async void FiltreStatut_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -24,7 +35,7 @@ public partial class LivraisonsView : UserControl
 
     private async void Demander_Click(object sender, RoutedEventArgs e)
     {
-        if (_vm is null) return;
+        if (_vm is null || !_vm.PeutDemander) return;
         try
         {
             var commandes = await _vm.Service.CommandesLivrablesAsync();
@@ -54,7 +65,7 @@ public partial class LivraisonsView : UserControl
 
     private async void Affecter_Click(object sender, RoutedEventArgs e)
     {
-        if (_vm is null || Grille.SelectedItem is not LivraisonLigne ligne) return;
+        if (_vm is null || !_vm.PeutAffecter || Grille.SelectedItem is not LivraisonLigne ligne) return;
         try
         {
             var livreurs = await _vm.Service.LivreursAsync();
@@ -76,7 +87,7 @@ public partial class LivraisonsView : UserControl
 
     private async void Confirmer_Click(object sender, RoutedEventArgs e)
     {
-        if (_vm is null || Grille.SelectedItem is not LivraisonLigne ligne) return;
+        if (_vm is null || !_vm.PeutExecuter || Grille.SelectedItem is not LivraisonLigne ligne) return;
         try
         {
             var code = SaisieDialog.Demander("Confirmation",
@@ -101,7 +112,7 @@ public partial class LivraisonsView : UserControl
 
     private async void Annuler_Click(object sender, RoutedEventArgs e)
     {
-        if (_vm is null || Grille.SelectedItem is not LivraisonLigne ligne) return;
+        if (_vm is null || !_vm.PeutAnnuler || Grille.SelectedItem is not LivraisonLigne ligne) return;
         try
         {
             var motif = SaisieDialog.Demander("Annulation",

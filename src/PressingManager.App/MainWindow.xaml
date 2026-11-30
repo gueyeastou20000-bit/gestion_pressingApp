@@ -38,6 +38,12 @@
         <DataTemplate DataType="{x:Type vm:JournalEmailViewModel}">
             <views:JournalEmailView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:FideliteViewModel}">
+            <views:FideliteClientView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:RapportsViewModel}">
+            <views:RapportsView/>
+        </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:PlaceholderViewModel}">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">

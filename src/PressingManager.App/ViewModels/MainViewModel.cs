@@ -89,18 +89,26 @@ public class MainViewModel : ViewModelBase
         if (SessionApp.A(Permissions.CommandeConsulter)) items.Add(new("nonreclames", "Articles non réclamés"));
         if (SessionApp.A(Permissions.CatalogueConsulter)) items.Add(new("catalogue", "Catalogue et prix"));
 
-        // Membre 5 — Livraisons
-        if (SessionApp.A(Permissions.LivraisonDemander)
-            || SessionApp.A(Permissions.LivraisonAffecter)
-            || SessionApp.A(Permissions.LivraisonExecuter))
+        if (SessionApp.A(Permissions.LivraisonDemander) || SessionApp.A(Permissions.LivraisonAffecter) ||
+            SessionApp.A(Permissions.LivraisonExecuter) || SessionApp.A(Permissions.ZoneLivraisonGerer))
             items.Add(new("livraisons", "Livraisons"));
-
-        items.Add(new("alertes", "Alertes"));
-        items.Add(new("production", "Production"));
-        items.Add(new("paiements", "Paiements"));
-        items.Add(new("caisse", "Caisse et dépenses"));
-        items.Add(new("rapports", "Rapports"));
-        items.Add(new("parametres", "Paramètres"));
+        if (SessionApp.A(Permissions.FideliteConsulter) || SessionApp.A(Permissions.FideliteParametrer) ||
+            SessionApp.A(Permissions.FideliteAjuster)) items.Add(new("fidelite", "Fidélité"));
+        if (SessionApp.A(Permissions.EmailJournalConsulter) || SessionApp.A(Permissions.EmailParametrer))
+            items.Add(new("emails", "E-mails"));
+        if (SessionApp.A(Permissions.CommandeConsulter)) items.Add(new("alertes", "Alertes"));
+        if (SessionApp.A(Permissions.ProductionConsulter)) items.Add(new("production", "Production"));
+        if (SessionApp.A(Permissions.PaiementEnregistrer) || SessionApp.A(Permissions.PaiementAnnuler) ||
+            SessionApp.A(Permissions.RemboursementEffectuer)) items.Add(new("paiements", "Paiements"));
+        if (SessionApp.A(Permissions.CaisseOuvrirFermer) || SessionApp.A(Permissions.CaisseMouvement) ||
+            SessionApp.A(Permissions.DepenseEnregistrer) || SessionApp.A(Permissions.CaisseRapport))
+            items.Add(new("caisse", "Caisse et dépenses"));
+        if (SessionApp.A(Permissions.RapportAgence) || SessionApp.A(Permissions.RapportConsolide) ||
+            SessionApp.A(Permissions.RapportExporter)) items.Add(new("rapports", "Rapports"));
+        if (SessionApp.A(Permissions.EntrepriseParametrer) || SessionApp.A(Permissions.AgenceGerer) ||
+            SessionApp.A(Permissions.UtilisateurGerer) || SessionApp.A(Permissions.RoleGerer) ||
+            SessionApp.A(Permissions.EmailParametrer) || SessionApp.A(Permissions.FideliteParametrer) ||
+            SessionApp.A(Permissions.ZoneLivraisonGerer)) items.Add(new("parametres", "Paramètres"));
         NavItems = items.ToArray();
         _selectedNav = NavItems[0];
         OnPropertyChanged(nameof(SelectedNav));
@@ -119,6 +127,9 @@ public class MainViewModel : ViewModelBase
             "catalogue" => new CatalogueViewModel(),
             "alertes" => new AlertesViewModel(this, _surveillance),
             "livraisons" => new LivraisonsViewModel(),
+            "fidelite" => new FideliteViewModel(),
+            "emails" => new JournalEmailViewModel(),
+            "rapports" => new RapportsViewModel(),
             _ => new PlaceholderViewModel(item.Label)
         };
         Afficher(vue);
