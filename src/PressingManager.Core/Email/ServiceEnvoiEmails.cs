@@ -30,12 +30,13 @@ public sealed class ServiceEnvoiEmails
         IExpediteurEmail expediteur,
         IGenerateurQr generateurQr,
         Action<string>? journal = null,
-        int maxParCycle = 50)
+        int maxParCycle = 50,
+        IGenerateurDocumentEmail? generateurDocuments = null)
     {
         _file = file;
         _configurations = configurations;
         _expediteur = expediteur;
-        _constructeur = new ConstructeurMessages(generateurQr);
+        _constructeur = new ConstructeurMessages(generateurQr, generateurDocuments);
         _journal = journal;
         _maxParCycle = maxParCycle;
     }
@@ -67,9 +68,15 @@ public sealed class ServiceEnvoiEmails
     {
         var config = await _configurations.ObtenirAsync(entrepriseId, ct)
             ?? throw new InvalidOperationException("Aucune configuration SMTP active pour cette entreprise.");
+        var logoOk = config.Logo is { Length: > 0 } && config.LogoMime is "image/png" or "image/jpeg";
+        var corpsHtml = "<html><body style=\"font-family:Arial,sans-serif;color:#0F172A\"><div style=\"background:#0B1B3A;color:#fff;padding:20px\">" +
+            (logoOk ? "<img src=\"cid:logo-entreprise@pressing.local\" alt=\"Logo\" style=\"max-width:180px;max-height:64px\">" : "Pressing Manager") +
+            "</div><p>Ceci est un e-mail de test. La configuration SMTP fonctionne.</p></body></html>";
+        var images = logoOk
+            ? new[] { new ImageInline("logo-entreprise@pressing.local", config.LogoMime!, config.Logo!) }
+            : Array.Empty<ImageInline>();
         var message = new MessageEmail(destinataire, null, "Pressing Manager : e-mail de test",
-            "<html><body><p>Ceci est un e-mail de test. La configuration SMTP fonctionne.</p></body></html>",
-            "Ceci est un e-mail de test. La configuration SMTP fonctionne.\n", Array.Empty<ImageInline>());
+            corpsHtml, "Ceci est un e-mail de test. La configuration SMTP fonctionne.\n", images);
         await _expediteur.EnvoyerAsync(config, message, ct);
     }
 
@@ -108,7 +115,7 @@ public sealed class ServiceEnvoiEmails
         MessageEmail message;
         try
         {
-            message = _constructeur.Construire(email);
+            message = _constructeur.Construire(email, config.Logo, config.LogoMime);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

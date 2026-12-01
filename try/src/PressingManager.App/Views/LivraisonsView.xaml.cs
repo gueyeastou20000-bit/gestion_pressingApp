@@ -46,8 +46,17 @@ public partial class LivraisonsView : UserControl
                 return;
             }
 
-            var commande = commandes[0];
-            var zone = zones[0];
+            var commande = Choisir("Choisir une commande", commandes, c => c.Libelle);
+            if (commande is null) return;
+            var zonesDisponibles = zones.Where(z => z.Devise == commande.Devise).ToList();
+            if (zonesDisponibles.Count == 0)
+            {
+                MessageBox.Show("Aucune zone avec un tarif dans la devise de cette commande.", "Livraisons");
+                return;
+            }
+            var zone = Choisir("Choisir une zone", zonesDisponibles, z =>
+                $"{z.Libelle} · {(z.Prix is null ? "tarif absent" : z.Prix.Value.ToString("N0") + " " + z.Devise)}");
+            if (zone is null) return;
             var adresse = SaisieDialog.Demander("Adresse",
                 $"Adresse pour {commande.Libelle} (zone : {zone.Libelle})",
                 commande.AdresseClient ?? "", obligatoire: true);
@@ -74,7 +83,9 @@ public partial class LivraisonsView : UserControl
                 MessageBox.Show("Aucun livreur actif.", "Livraisons");
                 return;
             }
-            var resultat = await _vm.Service.AssignerAsync(ligne.Id, livreurs[0].Id);
+            var livreur = Choisir("Choisir un livreur", livreurs, l => l.Nom);
+            if (livreur is null) return;
+            var resultat = await _vm.Service.AssignerAsync(ligne.Id, livreur.Id);
             MessageBox.Show(resultat.Message, "Livraisons");
             await _vm.ActualiserAsync();
         }
@@ -128,4 +139,31 @@ public partial class LivraisonsView : UserControl
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
+
+    private static T? Choisir<T>(string titre, IReadOnlyList<T> options, Func<T, string> libelle) where T : class
+    {
+        var liste = new ComboBox { DisplayMemberPath = nameof(OptionAffichee<T>.Libelle),
+            Height = 38, Margin = new Thickness(0, 10, 0, 0), SelectedIndex = 0 };
+        var affichees = options.Select(o => new OptionAffichee<T>(o, libelle(o))).ToList();
+        liste.ItemsSource = affichees;
+        var fenetre = new Window { Title = titre, Width = 460, SizeToContent = SizeToContent.Height,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Application.Current.MainWindow,
+            ResizeMode = ResizeMode.NoResize, Background = System.Windows.Media.Brushes.White,
+            FontFamily = new System.Windows.Media.FontFamily("Segoe UI"), ShowInTaskbar = false };
+        var ok = new Button { Content = "Continuer", IsDefault = true, Width = 120, Height = 38,
+            Margin = new Thickness(0, 16, 0, 0), Background = new System.Windows.Media.SolidColorBrush(
+                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#14919B")),
+            Foreground = System.Windows.Media.Brushes.White, BorderThickness = new Thickness(0),
+            HorizontalAlignment = HorizontalAlignment.Right };
+        ok.Click += (_, _) => fenetre.DialogResult = true;
+        var panneau = new StackPanel { Margin = new Thickness(22) };
+        panneau.Children.Add(new TextBlock { Text = titre, FontSize = 19, FontWeight = FontWeights.SemiBold,
+            Foreground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#0F2A43")) });
+        panneau.Children.Add(liste);
+        panneau.Children.Add(ok);
+        fenetre.Content = panneau;
+        return fenetre.ShowDialog() == true && liste.SelectedItem is OptionAffichee<T> selection ? selection.Valeur : null;
+    }
+
+    private sealed record OptionAffichee<T>(T Valeur, string Libelle);
 }

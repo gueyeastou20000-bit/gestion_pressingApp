@@ -23,6 +23,7 @@ public sealed record CommandeResume(long Id, string Numero, string Agence, long 
 {
     /// <summary>Libellé du statut pour l'écran (§4.6.3).</summary>
     public string StatutLibelle => CommandeDepot.LibelleStatut(Statut);
+    public string LibellePaiement => $"{Numero} · {Client} · reste {SoldeRestant:N0} {Devise}";
 }
 
 public sealed record CommandeDetail(long Id, string Numero, long AgenceId, long ClientId, string Statut, string ModeRemise,

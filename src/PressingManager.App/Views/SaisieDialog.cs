@@ -22,7 +22,7 @@ public static class SaisieDialog
             ResizeMode = ResizeMode.NoResize,
             Owner = Application.Current.MainWindow,
             FontFamily = new FontFamily("Segoe UI"),
-            Background = Brushes.White,
+            Background = (SolidColorBrush)Application.Current.FindResource("Surface"),
             ShowInTaskbar = false
         };
 

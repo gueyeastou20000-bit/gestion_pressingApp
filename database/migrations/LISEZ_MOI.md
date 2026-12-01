@@ -15,6 +15,8 @@ Toute modification de la base (nouvelle table, nouvelle colonne, nouvelle foncti
 
 ## Appliquer les migrations des autres
 
+La migration 014 ajoute le logo d'entreprise aux paramètres SMTP. La migration 015 complète les e-mails de création et de livraison confirmée. Appliquez les migrations avant de tester ces fonctions.
+
 Après avoir récupéré `main` (`git pull` puis `git merge main` dans votre branche) :
 
 ```powershell

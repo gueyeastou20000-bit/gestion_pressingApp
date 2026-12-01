@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Content Include="Assets\Icons\interface.svg" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="..\PressingManager.Core\PressingManager.Core.csproj" />
     <ProjectReference Include="..\PressingManager.Infrastructure\PressingManager.Infrastructure.csproj" />
   </ItemGroup>

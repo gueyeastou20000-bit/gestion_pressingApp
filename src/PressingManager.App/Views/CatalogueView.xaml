@@ -5,7 +5,7 @@
         <!-- Bouton Désactiver / Réactiver selon l'état de la ligne -->
         <DataTemplate x:Key="BoutonsActivation">
             <StackPanel Orientation="Horizontal">
-                <Button Style="{StaticResource BoutonLien}" Content="Désactiver" Foreground="#B91C1C"
+                <Button Style="{StaticResource BoutonLien}" Content="Désactiver" Foreground="{StaticResource Danger}"
                         Visibility="{Binding Actif, Converter={StaticResource VisibleSi}}"
                         Command="{Binding Tag, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}"/>
                 <Button Style="{StaticResource BoutonLien}" Content="Réactiver"
@@ -39,7 +39,7 @@
             </Border>
         </StackPanel>
 
-        <TabControl Grid.Row="2" Background="Transparent" BorderThickness="0" Padding="0,12,0,0">
+        <TabControl Grid.Row="2" Background="{StaticResource TransparentBrush}" BorderThickness="0" Padding="0,12,0,0">
             <!-- ============ Prix ============ -->
             <TabItem Header="  Prix  ">
                 <Grid>

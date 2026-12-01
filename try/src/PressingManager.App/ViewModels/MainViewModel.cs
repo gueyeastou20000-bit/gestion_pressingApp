@@ -97,12 +97,12 @@ public class MainViewModel : ViewModelBase
         if (SessionApp.A(Permissions.EmailJournalConsulter) || SessionApp.A(Permissions.EmailParametrer))
             items.Add(new("emails", "E-mails"));
         if (SessionApp.A(Permissions.CommandeConsulter)) items.Add(new("alertes", "Alertes"));
-        if (SessionApp.A(Permissions.ProductionConsulter)) items.Add(new("production", "Production"));
-        if (SessionApp.A(Permissions.PaiementEnregistrer) || SessionApp.A(Permissions.PaiementAnnuler) ||
-            SessionApp.A(Permissions.RemboursementEffectuer)) items.Add(new("paiements", "Paiements"));
-        if (SessionApp.A(Permissions.CaisseOuvrirFermer) || SessionApp.A(Permissions.CaisseMouvement) ||
-            SessionApp.A(Permissions.DepenseEnregistrer) || SessionApp.A(Permissions.CaisseRapport))
-            items.Add(new("caisse", "Caisse et dépenses"));
+        if (SessionApp.A(Permissions.ProductionConsulter) || SessionApp.A(Permissions.ProductionMettreAJour) ||
+            SessionApp.A(Permissions.PaiementEnregistrer) || SessionApp.A(Permissions.PaiementAnnuler) ||
+            SessionApp.A(Permissions.RemboursementEffectuer) || SessionApp.A(Permissions.CaisseOuvrirFermer) ||
+            SessionApp.A(Permissions.CaisseMouvement) || SessionApp.A(Permissions.DepenseEnregistrer) ||
+            SessionApp.A(Permissions.CaisseRapport))
+            items.Add(new("atelier-finance", "Atelier et finances"));
         if (SessionApp.A(Permissions.RapportAgence) || SessionApp.A(Permissions.RapportConsolide) ||
             SessionApp.A(Permissions.RapportExporter)) items.Add(new("rapports", "Rapports"));
         if (SessionApp.A(Permissions.EntrepriseParametrer) || SessionApp.A(Permissions.AgenceGerer) ||
@@ -130,6 +130,7 @@ public class MainViewModel : ViewModelBase
             "fidelite" => new FideliteViewModel(),
             "emails" => new JournalEmailViewModel(),
             "rapports" => new RapportsViewModel(),
+            "atelier-finance" => new AtelierFinanceViewModel(),
             _ => new PlaceholderViewModel(item.Label)
         };
         Afficher(vue);

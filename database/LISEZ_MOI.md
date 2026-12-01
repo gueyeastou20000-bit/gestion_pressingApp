@@ -18,12 +18,16 @@ Toutes les branches utilisent **la même base PostgreSQL**, décrite par les fic
 | `migrations/007_catalogue.sql` | Membre 3 : catégories, unités (pièce, m², kg), délais, suppléments, tarifs datés (EF-40 à EF-45) |
 | `migrations/008_commandes.sql` | Membre 3 : commandes calculées par la base, remises, statuts contrôlés, remise au client, annulation (EF-50 à EF-57) |
 | `migrations/009_articles_non_reclames.sql` | Membre 3 : repérage, dernier avertissement, décision vente / don / destruction |
+| `migrations/010_clients_liste.sql` | Recherche et liste des clients avec les filtres de l'écran |
+| `migrations/011_finance_permissions.sql` | Contrôle des permissions à l'écriture des paiements, remboursements, dépenses et sessions de caisse |
+| `migrations/012_contenu_email_retrait.sql` | Ajoute au courriel de commande prête le montant payé, le solde et les dates utiles |
+| `migrations/013_email_paiement_recu_pdf.sql` | Met les reçus de paiement et de remboursement en file avec leurs données pour PDF |
 | `tests/test_cloisonnement_et_droits.sql` | 21 contrôles automatiques (CV-12, EF-11, EF-150…) |
 | `tests/test_clients_commandes.sql` | 16 contrôles automatiques du Membre 3 |
 | `sauvegarde/` | Sauvegarde nocturne et restauration (voir `sauvegarde/LISEZ_MOI.md`) |
 | `installer_base.ps1` | Installe ou met à jour la base en une commande |
 
-Les numéros de migration **001 à 009 sont pris**. Le prochain est 010 : réservez-le dans le groupe avant d'écrire.
+Les numéros de migration **001 à 013 sont pris**. Le prochain est 014 : réservez-le dans le groupe avant d'écrire.
 
 ## Installer la base sur son PC
 

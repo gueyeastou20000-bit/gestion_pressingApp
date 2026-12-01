@@ -30,6 +30,7 @@ public sealed class JournalEmailViewModel : PageViewModel
     }
 
     public bool PeutRenvoyer => SessionApp.A(Permissions.EmailJournalConsulter);
+    public bool PeutConfigurer => SessionApp.A(Permissions.EmailParametrer);
 
     public RelayCommand ActualiserCommand { get; }
     public RelayCommand RenvoyerCommand { get; }

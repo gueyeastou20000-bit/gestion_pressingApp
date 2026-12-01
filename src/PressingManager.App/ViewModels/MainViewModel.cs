@@ -3,10 +3,14 @@ using PressingManager.App.Common;
 using PressingManager.App.Services;
 using PressingManager.Core.Securite;
 using PressingManager.Infrastructure.Notifications;
+using System.Windows.Media;
 
 namespace PressingManager.App.ViewModels;
 
-public sealed record NavItem(string Key, string Label);
+public sealed record NavItem(string Key, string Label)
+{
+    public Geometry Icon => PressingManager.App.Services.SvgIcones.Obtenir(Key);
+}
 
 /// <summary>Écran provisoire pour les modules pas encore développés.</summary>
 public class PlaceholderViewModel : ViewModelBase
@@ -27,18 +31,24 @@ public class MainViewModel : ViewModelBase
     private NavItem? _selectedNav;
     private NavItem[] _navItems = Array.Empty<NavItem>();
     private int _alertes;
+    private bool _menuReplie;
 
     public MainViewModel()
     {
         _dashboard = new DashboardViewModel(SessionApp.Utilisateur!);
         _dashboard.PeriodChanged += periode => _ = ChargerTableauDeBordAsync();
         _currentView = _dashboard;
+        _menuReplie = PreferenceInterface.MenuReplie(SessionApp.Utilisateur!.UserId);
 
         _surveillance = new SurveillanceNotifications(SessionApp.Notifications);
         _surveillance.NombreNonLuesChange += n => Application.Current?.Dispatcher.Invoke(() => Alertes = n);
         _surveillance.ErreurSurvenue += _ => { };
 
         ChangerAgenceCommand = new RelayCommand(ChangerAgenceAsync);
+        BasculerMenuCommand = new RelayCommand(() => MenuReplie = !MenuReplie);
+        OuvrirProductionCommand = new RelayCommand(() => NaviguerVers("production"), () => NavItems.Any(n => n.Key == "production"));
+        OuvrirPaiementsCommand = new RelayCommand(() => NaviguerVers("paiements"), () => NavItems.Any(n => n.Key == "paiements"));
+        OuvrirCaisseCommand = new RelayCommand(() => NaviguerVers("caisse"), () => NavItems.Any(n => n.Key == "caisse"));
         ConstruireMenu();
         if (SessionApp.Contexte?.EntrepriseId is not null) _surveillance.Demarrer();
         _ = ChargerTableauDeBordAsync();
@@ -61,6 +71,19 @@ public class MainViewModel : ViewModelBase
     public string AlertesTexte => Alertes == 0 ? "Aucune alerte" : Alertes == 1 ? "1 alerte non lue" : $"{Alertes} alertes non lues";
 
     public RelayCommand ChangerAgenceCommand { get; }
+    public RelayCommand BasculerMenuCommand { get; }
+    public RelayCommand OuvrirProductionCommand { get; }
+    public RelayCommand OuvrirPaiementsCommand { get; }
+    public RelayCommand OuvrirCaisseCommand { get; }
+    public bool MenuReplie
+    {
+        get => _menuReplie;
+        set
+        {
+            if (!SetProperty(ref _menuReplie, value)) return;
+            PreferenceInterface.EnregistrerMenu(SessionApp.Utilisateur!.UserId, value);
+        }
+    }
 
     public ViewModelBase CurrentView
     {
@@ -97,12 +120,9 @@ public class MainViewModel : ViewModelBase
         if (SessionApp.A(Permissions.EmailJournalConsulter) || SessionApp.A(Permissions.EmailParametrer))
             items.Add(new("emails", "E-mails"));
         if (SessionApp.A(Permissions.CommandeConsulter)) items.Add(new("alertes", "Alertes"));
-        if (SessionApp.A(Permissions.ProductionConsulter)) items.Add(new("production", "Production"));
-        if (SessionApp.A(Permissions.PaiementEnregistrer) || SessionApp.A(Permissions.PaiementAnnuler) ||
-            SessionApp.A(Permissions.RemboursementEffectuer)) items.Add(new("paiements", "Paiements"));
-        if (SessionApp.A(Permissions.CaisseOuvrirFermer) || SessionApp.A(Permissions.CaisseMouvement) ||
-            SessionApp.A(Permissions.DepenseEnregistrer) || SessionApp.A(Permissions.CaisseRapport))
-            items.Add(new("caisse", "Caisse et dépenses"));
+        if (SessionApp.A(Permissions.ProductionConsulter) || SessionApp.A(Permissions.ProductionMettreAJour)) items.Add(new("production", "Production"));
+        if (SessionApp.A(Permissions.PaiementEnregistrer) || SessionApp.A(Permissions.PaiementAnnuler) || SessionApp.A(Permissions.RemboursementEffectuer)) items.Add(new("paiements", "Paiements"));
+        if (SessionApp.A(Permissions.CaisseOuvrirFermer) || SessionApp.A(Permissions.CaisseMouvement) || SessionApp.A(Permissions.DepenseEnregistrer) || SessionApp.A(Permissions.CaisseRapport)) items.Add(new("caisse", "Caisse"));
         if (SessionApp.A(Permissions.RapportAgence) || SessionApp.A(Permissions.RapportConsolide) ||
             SessionApp.A(Permissions.RapportExporter)) items.Add(new("rapports", "Rapports"));
         if (SessionApp.A(Permissions.EntrepriseParametrer) || SessionApp.A(Permissions.AgenceGerer) ||
@@ -130,10 +150,19 @@ public class MainViewModel : ViewModelBase
             "fidelite" => new FideliteViewModel(),
             "emails" => new JournalEmailViewModel(),
             "rapports" => new RapportsViewModel(),
+            "production" => new AtelierFinanceViewModel("production"),
+            "paiements" => new AtelierFinanceViewModel("paiements"),
+            "caisse" => new AtelierFinanceViewModel("caisse"),
             _ => new PlaceholderViewModel(item.Label)
         };
         Afficher(vue);
         if (vue == _dashboard) _ = ChargerTableauDeBordAsync();
+    }
+
+    private void NaviguerVers(string cle)
+    {
+        var entree = NavItems.FirstOrDefault(n => n.Key == cle);
+        if (entree is not null) SelectedNav = entree;
     }
 
     private void Afficher(ViewModelBase vue)
@@ -167,6 +196,18 @@ public class MainViewModel : ViewModelBase
     {
         Selectionner("commandes");
         Afficher(new CommandesViewModel(this, commandeId));
+    }
+
+    public void OuvrirPaiement(long commandeId)
+    {
+        Selectionner("paiements");
+        Afficher(new AtelierFinanceViewModel("paiements", commandeId));
+    }
+
+    public void OuvrirDemandeLivraison(long commandeId)
+    {
+        Selectionner("livraisons");
+        Afficher(new LivraisonsViewModel(commandeId));
     }
 
     private async Task ChangerAgenceAsync()

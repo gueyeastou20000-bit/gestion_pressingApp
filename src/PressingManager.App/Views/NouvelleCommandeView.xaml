@@ -42,7 +42,7 @@
                                     <TextBlock Margin="4,3">
                                         <Run Text="{Binding Numero, Mode=OneWay}" FontWeight="SemiBold"/>
                                         <Run Text="{Binding NomComplet, Mode=OneWay}"/>
-                                        <Run Text="{Binding Telephone, Mode=OneWay}" Foreground="#6B7C8F"/>
+                                        <Run Text="{Binding Telephone, Mode=OneWay}" Foreground="{StaticResource TexteSecondaire}"/>
                                     </TextBlock>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
@@ -52,7 +52,7 @@
                         <TextBlock FontSize="15" VerticalAlignment="Center">
                             <Run Text="{Binding ClientChoisi.Numero, Mode=OneWay}" FontWeight="SemiBold"/>
                             <Run Text="{Binding ClientChoisi.NomComplet, Mode=OneWay}"/>
-                            <Run Text="{Binding ClientChoisi.Telephone, Mode=OneWay}" Foreground="#6B7C8F"/>
+                            <Run Text="{Binding ClientChoisi.Telephone, Mode=OneWay}" Foreground="{StaticResource TexteSecondaire}"/>
                         </TextBlock>
                         <Button Margin="12,0,0,0" Style="{StaticResource BoutonLien}" Content="Changer" Command="{Binding ChangerClientCommand}"/>
                     </StackPanel>
@@ -118,7 +118,7 @@
                             <DataGridTemplateColumn Width="80">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Button Style="{StaticResource BoutonLien}" Content="Retirer" Foreground="#B91C1C"
+                                        <Button Style="{StaticResource BoutonLien}" Content="Retirer" Foreground="{StaticResource Danger}"
                                                 Command="{Binding DataContext.RetirerLigneCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding}"/>
                                     </DataTemplate>

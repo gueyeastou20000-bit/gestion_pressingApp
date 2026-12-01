@@ -1,4 +1,5 @@
 using PressingManager.Core.Email;
+using PressingManager.Infrastructure.Email;
 using Xunit;
 
 namespace PressingManager.Tests;
@@ -106,7 +107,7 @@ public class ConstructeurMessagesTests
     {
         var m = Construire(TypesEmail.CommandePrete,
             """{"numero":"CLEAN-2026-000003","agence":"Cleanexpress","agence_telephone":"+237 6 99 00 11 22","whatsapp":"237699001122","total":6000,"devise":"XAF"}""");
-        Assert.Equal("Votre commande CLEAN-2026-000003 est prête", m.Objet);
+        Assert.Equal("[Cleanexpress] Votre commande CLEAN-2026-000003 est prête", m.Objet);
         Assert.Contains("Bonjour Mme Aïcha,", m.CorpsTexte);
         Assert.Contains("Cleanexpress", m.CorpsHtml);
         Assert.Contains("https://wa.me/237699001122", m.CorpsHtml);
@@ -189,6 +190,35 @@ public class ConstructeurMessagesTests
     {
         Assert.Throws<InvalidOperationException>(() => Construire("AUTRE", "{}"));
         Assert.Throws<InvalidOperationException>(() => Construire(TypesEmail.CommandePrete, "{}"));
+    }
+}
+
+public class GenerateurDocumentEmailTests
+{
+    [Fact]
+    public void Genere_une_facture_pdf_avec_un_nom_et_un_format_corrects()
+    {
+        var email = new EmailSortant(42, 1, TypesEmail.PaiementRecu, "client@test.cm", "Client Test",
+            """{"numero":"AG01-2026-000042","numero_recu":"RC-42","agence":"Akwa","client":"Client Test","devise":"XAF","total":12000,"deja_paye":5000,"solde_restant":7000,"montant_paiement":5000,"moyen":"Mobile Money","reference":"TX-123","lignes":[{"designation":"Chemise — Lavage","quantite":2,"prix_unitaire":6000,"total":12000}]}""", 0);
+
+        var piece = new GenerateurDocumentEmail().Generer(email);
+
+        Assert.Equal("Recu_RC-42.pdf", piece.NomFichier);
+        Assert.Equal("application/pdf", piece.TypeMime);
+        Assert.True(piece.Contenu.Length > 1000);
+        Assert.StartsWith("%PDF-", System.Text.Encoding.ASCII.GetString(piece.Contenu, 0, 5));
+    }
+
+    [Fact]
+    public void Genere_un_document_separe_pour_un_remboursement()
+    {
+        var email = new EmailSortant(43, 1, TypesEmail.Remboursement, "client@test.cm", "Client Test",
+            """{"numero":"AG01-2026-000043","numero_recu":"RC-43","devise":"XAF","montant_paiement":2000,"motif":"Article abîmé"}""", 0);
+
+        var piece = new GenerateurDocumentEmail().Generer(email);
+
+        Assert.Equal("Remboursement_RC-43.pdf", piece.NomFichier);
+        Assert.StartsWith("%PDF-", System.Text.Encoding.ASCII.GetString(piece.Contenu, 0, 5));
     }
 }
 

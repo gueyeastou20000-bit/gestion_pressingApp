@@ -11,8 +11,9 @@ public sealed class LivraisonsViewModel : PageViewModel
     private readonly ServiceLivraisons _service;
     private string? _statut;
 
-    public LivraisonsViewModel()
+    public LivraisonsViewModel(long? commandePreselectionneeId = null)
     {
+        CommandePreselectionneeId = commandePreselectionneeId;
         _service = new ServiceLivraisons(SessionApp.Livraisons);   // ← via SessionApp
         ActualiserCommand = new RelayCommand(() => ActualiserAsync());
     }
@@ -33,6 +34,7 @@ public sealed class LivraisonsViewModel : PageViewModel
     }
 
     public ServiceLivraisons Service => _service;
+    public long? CommandePreselectionneeId { get; }
 
     public override Task ChargerAsync() => ActualiserAsync();
 

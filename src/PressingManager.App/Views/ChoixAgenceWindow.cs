@@ -22,7 +22,7 @@ public sealed class ChoixAgenceWindow : Window
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         ResizeMode = ResizeMode.NoResize;
         FontFamily = new FontFamily("Segoe UI");
-        Background = Brushes.White;
+        Background = (SolidColorBrush)Application.Current.FindResource("Surface");
 
         _liste = new ListBox { Height = 220, FontSize = 14, Margin = new Thickness(0, 10, 0, 0) };
         foreach (var a in agences)
@@ -69,7 +69,7 @@ public sealed class ChangerMotDePasseWindow : Window
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         ResizeMode = ResizeMode.NoResize;
         FontFamily = new FontFamily("Segoe UI");
-        Background = Brushes.White;
+        Background = (SolidColorBrush)Application.Current.FindResource("Surface");
 
         var ok = new Button { Content = "Enregistrer", IsDefault = true, Width = 120, Height = 34, Margin = new Thickness(0, 16, 0, 0), HorizontalAlignment = HorizontalAlignment.Right };
         ok.Click += (_, _) => Valider();

@@ -7,7 +7,12 @@ public static class TypesEmail
     public const string DernierAvertissement = "DERNIER_AVERTISSEMENT";
     public const string LivraisonQrClient = "LIVRAISON_QR_CLIENT";
     public const string LivraisonAffectationLivreur = "LIVRAISON_AFFECTATION_LIVREUR";
+    public const string LivraisonConfirmee = "LIVRAISON_CONFIRME";
     public const string RecompenseFidelite = "RECOMPENSE_FIDELITE";
+    public const string CommandeEnregistree = "COMMANDE_ENREGISTREE";
+    public const string DemandePaiement = "DEMANDE_PAIEMENT";
+    public const string PaiementRecu = "PAIEMENT_RECU";
+    public const string Remboursement = "REMBOURSEMENT";
 }
 
 public enum SecuriteSmtp
@@ -32,7 +37,9 @@ public sealed record ConfigurationSmtp(
     string AdresseExpediteur,
     string NomExpediteur,
     string? AdresseReponse = null,
-    int LimiteParHeure = 100)
+    int LimiteParHeure = 100,
+    byte[]? Logo = null,
+    string? LogoMime = null)
 {
     public override string ToString() => $"SMTP {Hote}:{Port} ({Securite}) expéditeur {AdresseExpediteur}";
 }
@@ -50,13 +57,22 @@ public sealed record EmailSortant(
 /// <summary>Image intégrée au corps HTML (référencée par cid:). Ce n'est pas une pièce jointe.</summary>
 public sealed record ImageInline(string ContentId, string TypeMime, byte[] Contenu);
 
+public sealed record PieceJointeEmail(string NomFichier, string TypeMime, byte[] Contenu);
+
+public interface IGenerateurDocumentEmail
+{
+    PieceJointeEmail Generer(EmailSortant email);
+    PieceJointeEmail Generer(EmailSortant email, byte[]? logo, string? logoMime) => Generer(email);
+}
+
 public sealed record MessageEmail(
     string DestinataireEmail,
     string? DestinataireNom,
     string Objet,
     string CorpsHtml,
     string CorpsTexte,
-    IReadOnlyList<ImageInline> Images);
+    IReadOnlyList<ImageInline> Images,
+    IReadOnlyList<PieceJointeEmail>? PiecesJointes = null);
 
 public sealed record ResumeCycle(int Envoyes, int Echecs, int Reportes);
 

@@ -24,6 +24,7 @@ public sealed class PostgresLivraisonRepository : DepotBase, ILivraisonRepositor
               LEFT JOIN livreur lv ON lv.id = l.livreur_id
               LEFT JOIN v_commande_solde v ON v.numero = c.numero
              WHERE (@statut::text IS NULL OR l.statut = @statut)
+               AND (app_agence() IS NULL OR l.agence_id = app_agence())
              ORDER BY l.id DESC LIMIT 500",
             LireLivraison, ct, ("statut", statut));
 
@@ -34,7 +35,8 @@ public sealed class PostgresLivraisonRepository : DepotBase, ILivraisonRepositor
               FROM commande c
               LEFT JOIN client cl ON cl.id = c.client_id
               LEFT JOIN v_commande_solde v ON v.numero = c.numero
-             WHERE c.statut IN ('EN_ATTENTE', 'EN_TRAITEMENT', 'TERMINEE')
+             WHERE (app_agence() IS NULL OR c.agence_id = app_agence())
+               AND c.statut IN ('EN_ATTENTE', 'EN_TRAITEMENT', 'TERMINEE')
                AND NOT EXISTS (SELECT 1 FROM livraison l
                                  WHERE l.commande_id = c.id AND l.statut IN ('DEMANDEE', 'ASSIGNEE', 'LIVREE'))
              ORDER BY c.id DESC LIMIT 200",
@@ -52,7 +54,9 @@ public sealed class PostgresLivraisonRepository : DepotBase, ILivraisonRepositor
                 r.IsDBNull(2) ? null : r.GetDecimal(2), Texte(r, "devise_code")), ct);
 
     public async Task<IReadOnlyList<LivreurChoix>> LivreursAsync(CancellationToken ct = default) =>
-        await ListeAsync("SELECT id, nom, email FROM livreur WHERE actif ORDER BY nom",
+        await ListeAsync("SELECT lv.id, lv.nom, lv.email FROM livreur lv WHERE lv.actif " +
+            "AND (app_agence() IS NULL OR EXISTS (SELECT 1 FROM livreur_agence la WHERE la.livreur_id=lv.id AND la.agence_id=app_agence())) " +
+            "ORDER BY lv.nom",
             r => new LivreurChoix(r.GetInt64(0), r.GetString(1), r.GetString(2)), ct);
 
     // ValeurAsync<long> retourne Task<long> (pas Task<long?>) : pas de ?? ici.

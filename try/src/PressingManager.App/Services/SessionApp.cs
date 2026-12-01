@@ -5,6 +5,7 @@ using PressingManager.Infrastructure.Catalogue;
 using PressingManager.Infrastructure.Clients;
 using PressingManager.Infrastructure.Commandes;
 using PressingManager.Infrastructure.Data;
+using PressingManager.Infrastructure.Finance;
 using PressingManager.Infrastructure.Livraisons;
 using PressingManager.Infrastructure.Notifications;
 using PressingManager.Infrastructure.Organisation;
@@ -37,6 +38,7 @@ public static class SessionApp
     public static NotificationDepot Notifications => new(Source, ContexteCourant);
     public static RapportDepot Rapports => new(Source, ContexteCourant);
     public static PostgresLivraisonRepository Livraisons => new(Source, ContexteCourant);
+    public static FinanceDepot Finance => new(Source, ContexteCourant);
 
     public static void Ouvrir(UserSession utilisateur)
     {

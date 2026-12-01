@@ -121,6 +121,8 @@
                         <TextBlock Text="{Binding Detail.Observations}" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{StaticResource TexteFonce}"/>
 
                         <WrapPanel Margin="0,14,0,0">
+                            <Button Style="{StaticResource BoutonPrincipal}" Content="Payer cette commande" Command="{Binding PayerCommand}" Margin="0,0,8,8"/>
+                            <Button Style="{StaticResource BoutonSecondaire}" Content="Demander une livraison" Command="{Binding DemanderLivraisonCommand}" Margin="0,0,8,8"/>
                             <Button Style="{StaticResource BoutonSecondaire}" Content="Mettre en traitement" Command="{Binding TraitementCommand}" Margin="0,0,8,8"/>
                             <Button Style="{StaticResource BoutonSecondaire}" Content="Marquer prête" Command="{Binding PreteCommand}" Margin="0,0,8,8"/>
                             <Button Style="{StaticResource BoutonPrincipal}" Content="Remettre au client" Command="{Binding RemettreCommand}" Margin="0,0,8,8"/>

@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PressingManager.Core\PressingManager.Core.csproj" />
+    <ProjectReference Include="..\PressingManager.Infrastructure\PressingManager.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

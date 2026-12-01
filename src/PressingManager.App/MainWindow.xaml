@@ -6,7 +6,7 @@
         Title="Pressing Manager"
         Width="1320" Height="800" MinWidth="1200" MinHeight="700"
         WindowStartupLocation="CenterScreen"
-        Background="#F4F7FA" FontFamily="Segoe UI">
+        Background="{StaticResource Fond}" FontFamily="Segoe UI">
 
     <Window.Resources>
         <!-- Quel écran afficher pour quel ViewModel -->
@@ -44,6 +44,9 @@
         <DataTemplate DataType="{x:Type vm:RapportsViewModel}">
             <views:RapportsView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AtelierFinanceViewModel}">
+            <views:AtelierFinanceView/>
+        </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:PlaceholderViewModel}">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
@@ -66,7 +69,7 @@
             <Setter Property="ItemContainerStyle">
                 <Setter.Value>
                     <Style TargetType="ListBoxItem">
-                        <Setter Property="Foreground" Value="#C8FFFFFF"/>
+                        <Setter Property="Foreground" Value="{StaticResource SidebarText}"/>
                         <Setter Property="FontSize" Value="14"/>
                         <Setter Property="FontWeight" Value="SemiBold"/>
                         <Setter Property="Cursor" Value="Hand"/>
@@ -74,16 +77,16 @@
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="ListBoxItem">
-                                    <Border x:Name="Bd" CornerRadius="10" Padding="16,11" Background="Transparent">
+                                    <Border x:Name="Bd" CornerRadius="10" Padding="8,10" Background="{StaticResource TransparentBrush}">
                                         <ContentPresenter VerticalAlignment="Center"/>
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="#18FFFFFF"/>
+                                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource SidebarHover}"/>
                                         </Trigger>
                                         <Trigger Property="IsSelected" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="#2EFFFFFF"/>
-                                            <Setter Property="Foreground" Value="White"/>
+                                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource SidebarSelected}"/>
+                                            <Setter Property="Foreground" Value="{StaticResource Surface}"/>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -94,8 +97,23 @@
             </Setter>
         </Style>
 
+        <Style x:Key="SidebarPanel" TargetType="Border">
+            <Setter Property="Width" Value="248"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding MenuReplie}" Value="True">
+                    <Setter Property="Width" Value="64"/>
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Width" To="64" Duration="0:0:0.18"/></Storyboard></BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                    <DataTrigger.ExitActions>
+                        <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Width" To="248" Duration="0:0:0.18"/></Storyboard></BeginStoryboard>
+                    </DataTrigger.ExitActions>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
         <Style x:Key="GhostButton" TargetType="Button">
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{StaticResource Surface}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -103,13 +121,13 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="10" BorderBrush="#66FFFFFF" BorderThickness="1"
-                                Background="Transparent" Padding="12,9">
+                        <Border x:Name="Bd" CornerRadius="10" BorderBrush="{StaticResource WhiteOutline}" BorderThickness="1"
+                                Background="{StaticResource TransparentBrush}" Padding="12,9">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#22FFFFFF"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource WhiteTint}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -120,20 +138,20 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
         <!-- ================= MENU LATÉRAL ================= -->
-        <Border Grid.Column="0">
+        <Border Grid.Column="0" Style="{StaticResource SidebarPanel}">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="0.6,1">
-                    <GradientStop Color="#0F2A3F" Offset="0"/>
-                    <GradientStop Color="#14677A" Offset="1"/>
+                    <GradientStop Color="{StaticResource NavyDarkColor}" Offset="0"/>
+                    <GradientStop Color="{StaticResource NavyColor}" Offset="1"/>
                 </LinearGradientBrush>
             </Border.Background>
 
-            <Grid Margin="20,26,20,22">
+            <Grid Margin="8,16,8,16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
@@ -141,39 +159,80 @@
                 </Grid.RowDefinitions>
 
                 <!-- Logo -->
-                <StackPanel Orientation="Horizontal">
-                    <Grid Width="44" Height="44">
-                        <Ellipse Fill="#22FFFFFF" Stroke="#66FFFFFF" StrokeThickness="1.2"/>
-                        <Viewbox Width="26" Height="26">
-                            <Canvas Width="96" Height="96">
-                                <Path Data="M48,49 V43 C48,38 55,37 55,30 C55,24 51,21 46,21 C41,21 38,24 38,28"
-                                      Stroke="White" StrokeThickness="5"
-                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-                                <Path Data="M48,49 L18,67 C14,69.5 15.5,74 20,74 H76 C80.5,74 82,69.5 78,67 Z"
-                                      Stroke="White" StrokeThickness="5" StrokeLineJoin="Round"/>
-                            </Canvas>
-                        </Viewbox>
-                    </Grid>
-                    <TextBlock Margin="12,0,0,0" VerticalAlignment="Center" FontSize="18" Foreground="White">
-                        <Run Text="Pressing" FontWeight="Light"/><Run Text=" Manager" FontWeight="Bold"/>
-                    </TextBlock>
-                </StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding MenuReplie, Converter={StaticResource InverseVisibleSi}}">
+                        <Border Width="40" Height="40" CornerRadius="13" Background="{StaticResource Navy}" BorderBrush="{StaticResource Orange}" BorderThickness="1.5">
+                            <TextBlock Text="K" Foreground="{StaticResource Orange}" FontSize="29" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-3,0,0"/>
+                        </Border>
+                        <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" FontSize="17" Foreground="{StaticResource Surface}">
+                            <Run Text="Pressing" FontWeight="Light"/><Run Text=" Manager" FontWeight="Bold"/>
+                        </TextBlock>
+                    </StackPanel>
+                    <Button Grid.Column="1" Width="36" Height="36" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Background="{StaticResource TransparentBrush}" BorderThickness="0" Foreground="{StaticResource Surface}"
+                            Command="{Binding BasculerMenuCommand}" ToolTip="Réduire ou développer le menu">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="BurgerBd" Background="{StaticResource TransparentBrush}" CornerRadius="10" Width="36" Height="36">
+                                    <Path Data="M8,9 H20 M8,14 H20 M8,19 H20" Stroke="{StaticResource Surface}" StrokeThickness="1.8"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="BurgerBd" Property="Background" Value="{StaticResource NavyLight}"/></Trigger>
+                                    <Trigger Property="IsPressed" Value="True"><Setter TargetName="BurgerBd" Property="Background" Value="{StaticResource OrangePressed}"/></Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </Grid>
 
                 <!-- Navigation -->
-                <ScrollViewer Grid.Row="1" Margin="0,30,0,12" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer Grid.Row="1" Margin="0,20,0,12" VerticalScrollBarVisibility="Hidden">
                     <ListBox Style="{StaticResource NavList}"
-                             ItemsSource="{Binding NavItems}" SelectedItem="{Binding SelectedNav, Mode=TwoWay}"
-                             DisplayMemberPath="Label"/>
+                             ItemsSource="{Binding NavItems}" SelectedItem="{Binding SelectedNav, Mode=TwoWay}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Height="24" ToolTip="{Binding Label}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Path Data="{Binding Icon}" Width="18" Height="18" Stretch="Uniform" Fill="Transparent"
+                                          Stroke="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Foreground}"
+                                          StrokeThickness="1.2" StrokeLineJoin="Round"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Label}"
+                                               Foreground="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Foreground}"
+                                               FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding DataContext.MenuReplie, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
                 </ScrollViewer>
 
                 <!-- Utilisateur connecté, agence de travail, alertes -->
                 <StackPanel Grid.Row="2">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding MenuReplie}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
                     <TextBlock Text="{Binding AlertesTexte, Mode=OneWay}" FontSize="12.5" FontWeight="SemiBold"
-                               Foreground="#FDE68A" Margin="0,0,0,12"/>
-                    <TextBlock Text="Connecté en tant que" FontSize="11.5" Foreground="#99FFFFFF"/>
+                               Foreground="{StaticResource Warning}" Margin="0,0,0,12"/>
+                    <TextBlock Text="Connecté en tant que" FontSize="11.5" Foreground="{StaticResource WhiteMuted}"/>
                     <TextBlock Text="{Binding FullName, Mode=OneWay}" FontSize="14" FontWeight="SemiBold"
-                               Foreground="White" Margin="0,2,0,6" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock Text="{Binding AgenceLibelle, Mode=OneWay}" FontSize="12" Foreground="#CCFFFFFF"
+                               Foreground="{StaticResource Surface}" Margin="0,2,0,6" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding AgenceLibelle, Mode=OneWay}" FontSize="12" Foreground="{StaticResource WhiteStrong}"
                                Margin="0,0,0,10" TextTrimming="CharacterEllipsis"/>
                     <Button Style="{StaticResource GhostButton}" Content="Changer d'agence" Margin="0,0,0,8"
                             Command="{Binding ChangerAgenceCommand}"/>
@@ -183,6 +242,8 @@
         </Border>
 
         <!-- ================= ZONE DE CONTENU ================= -->
-        <ContentControl Grid.Column="1" Content="{Binding CurrentView}"/>
+        <Grid Grid.Column="1">
+            <ContentControl Content="{Binding CurrentView}"/>
+        </Grid>
     </Grid>
 </Window>

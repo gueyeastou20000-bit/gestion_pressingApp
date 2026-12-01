@@ -11,10 +11,11 @@ public sealed class JournalEmailView : UserControl
 {
     private readonly DataGrid _grille = CreerGrille();
     private readonly ComboBox _filtre = new() { Width = 190, Height = 36, Margin = new Thickness(0, 0, 10, 0), VerticalContentAlignment = VerticalAlignment.Center };
-    private readonly TextBlock _etat = new() { Foreground = Brush("#3F5668"), FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) };
+    private readonly TextBlock _etat = new() { Foreground = Brush("TexteSecondaire"), FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) };
     private readonly Button _actualiser = Bouton("Actualiser", false);
     private readonly Button _traiterFile = Bouton("Lancer EmailService", false);
     private readonly Button _renvoyer = Bouton("Renvoyer l’échec", true);
+    private readonly Button _configurer = Bouton("Configurer l’e-mail", false);
     private JournalEmailViewModel? _vm;
     private bool _chargeInitialEffectue;
 
@@ -61,6 +62,12 @@ public sealed class JournalEmailView : UserControl
             }
         };
 
+        _configurer.Click += (_, _) =>
+        {
+            var fenetre = new ConfigurationEmailWindow { Owner = Application.Current.MainWindow };
+            fenetre.ShowDialog();
+        };
+
         _grille.SelectionChanged += (_, _) =>
         {
             var ligne = _grille.SelectedItem as JournalEmailLigne;
@@ -74,6 +81,7 @@ public sealed class JournalEmailView : UserControl
             if (_vm is null) return;
             _grille.ItemsSource = _vm.Emails;
             _renvoyer.Visibility = _vm.PeutRenvoyer ? Visibility.Visible : Visibility.Collapsed;
+            _configurer.Visibility = _vm.PeutConfigurer ? Visibility.Visible : Visibility.Collapsed;
             ActualiserEtat(null);
         };
 
@@ -87,19 +95,20 @@ public sealed class JournalEmailView : UserControl
             }
         };
 
-        var titre = new TextBlock { Text = "Journal des e-mails", FontSize = 27, FontWeight = FontWeights.Bold, Foreground = Brush("#0F2A3F") };
-        var sousTitre = new TextBlock { Text = "Suivez la file automatique : commande prête, livraison, fidélité et dernier avertissement.", FontSize = 14, Foreground = Brush("#667887"), Margin = new Thickness(0, 4, 0, 16) };
+        var titre = new TextBlock { Text = "Journal des e-mails", FontSize = 27, FontWeight = FontWeights.Bold, Foreground = Brush("NavyDark") };
+        var sousTitre = new TextBlock { Text = "Suivez la file automatique : commande prête, livraison, fidélité et dernier avertissement.", FontSize = 14, Foreground = Brush("TexteSecondaire"), Margin = new Thickness(0, 4, 0, 16) };
 
         var barre = new WrapPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         barre.Children.Add(_filtre);
         barre.Children.Add(_actualiser);
         barre.Children.Add(_traiterFile);
         barre.Children.Add(_renvoyer);
+        barre.Children.Add(_configurer);
 
         var bandeauAction = new Border
         {
-            Background = Brush("#EAF5F5"),
-            BorderBrush = Brush("#C7E2E5"),
+            Background = Brush("OrangeSoftColor"),
+            BorderBrush = Brush("BordCarte"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(12),
             Padding = new Thickness(14),
@@ -110,15 +119,15 @@ public sealed class JournalEmailView : UserControl
 
         var carteGrille = new Border
         {
-            Background = Brushes.White,
+            Background = Brush("Surface"),
             CornerRadius = new CornerRadius(14),
             Padding = new Thickness(14),
-            BorderBrush = Brush("#E2EAF0"),
+            BorderBrush = Brush("BordCarte"),
             BorderThickness = new Thickness(1),
             Child = _grille
         };
 
-        var racine = new DockPanel { Margin = new Thickness(28), Background = Brush("#F4F7FA") };
+        var racine = new DockPanel { Margin = new Thickness(28), Background = Brush("FondColor") };
         DockPanel.SetDock(entete, Dock.Top);
         racine.Children.Add(entete);
         racine.Children.Add(carteGrille);
@@ -163,23 +172,23 @@ public sealed class JournalEmailView : UserControl
         AutoGenerateColumns = false,
         IsReadOnly = true,
         SelectionMode = DataGridSelectionMode.Single,
-        Background = Brushes.White,
+        Background = Brush("Surface"),
         BorderThickness = new Thickness(0),
         RowHeight = 36,
         GridLinesVisibility = DataGridGridLinesVisibility.Horizontal,
-        HorizontalGridLinesBrush = Brush("#EDF2F6"),
-        AlternatingRowBackground = Brush("#F9FBFD"),
+        HorizontalGridLinesBrush = Brush("BordCarte"),
+        AlternatingRowBackground = Brush("TableStripeColor"),
         ColumnHeaderStyle = StyleEnTeteGrille()
     };
 
     private static Style StyleEnTeteGrille()
     {
         var style = new Style(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader));
-        style.Setters.Add(new Setter(Control.BackgroundProperty, Brush("#F0F6F8")));
-        style.Setters.Add(new Setter(Control.ForegroundProperty, Brush("#0F2A3F")));
+        style.Setters.Add(new Setter(Control.BackgroundProperty, Brush("FondColor")));
+        style.Setters.Add(new Setter(Control.ForegroundProperty, Brush("NavyDark")));
         style.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.SemiBold));
         style.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(10, 8, 10, 8)));
-        style.Setters.Add(new Setter(Control.BorderBrushProperty, Brush("#DCE6EC")));
+        style.Setters.Add(new Setter(Control.BorderBrushProperty, Brush("BordCarte")));
         style.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(0, 0, 0, 1)));
         return style;
     }
@@ -190,13 +199,18 @@ public sealed class JournalEmailView : UserControl
         Height = 36,
         Padding = new Thickness(16, 4, 16, 4),
         Margin = new Thickness(0, 0, 10, 0),
-        Background = principal ? Brush("#14677A") : Brushes.White,
-        Foreground = principal ? Brushes.White : Brush("#14677A"),
-        BorderBrush = Brush("#14677A"),
-        BorderThickness = new Thickness(1),
-        FontWeight = FontWeights.SemiBold,
+        Style = (Style)Application.Current.FindResource(principal ? "BoutonPrincipal" : "BoutonSecondaire"),
         Cursor = System.Windows.Input.Cursors.Hand
     };
 
-    private static SolidColorBrush Brush(string hex) => new((Color)ColorConverter.ConvertFromString(hex));
+    private static SolidColorBrush Brush(string key)
+    {
+        var resource = Application.Current.FindResource(key);
+        return resource switch
+        {
+            SolidColorBrush brush => brush,
+            Color color => new SolidColorBrush(color),
+            _ => throw new InvalidOperationException($"Le jeton de couleur « {key} » est invalide.")
+        };
+    }
 }

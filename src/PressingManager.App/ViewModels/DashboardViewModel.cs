@@ -2,6 +2,8 @@ using System;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
+using System.Windows;
+using System.Windows.Media;
 using PressingManager.App.Common;
 using PressingManager.Core.Auth;
 
@@ -18,13 +20,13 @@ public class IndicatorItem : ViewModelBase
         Title = title;
         _value = value;
         Subtitle = subtitle;
-        Color = color;
+        Color = (Brush)(Application.Current?.TryFindResource(color) ?? Brushes.SlateGray);
     }
 
     public string Key { get; }
     public string Title { get; }
     public string Subtitle { get; }
-    public string Color { get; }
+    public Brush Color { get; }
 
     public string Value
     {
@@ -42,11 +44,11 @@ public class ProgressItem : ViewModelBase
     public ProgressItem(string label, string color)
     {
         Label = label;
-        Color = color;
+        Color = (Brush)(Application.Current?.TryFindResource(color) ?? Brushes.SlateGray);
     }
 
     public string Label { get; }
-    public string Color { get; }
+    public Brush Color { get; }
 
     public int Count
     {
@@ -77,21 +79,21 @@ public class DashboardViewModel : ViewModelBase
 
         Indicators = new ObservableCollection<IndicatorItem>
         {
-            new("commandes",  "Commandes",          "0",      "déposées sur la période",   "#14919B"),
-            new("attente",    "En attente",         "0",      "à prendre en charge",       "#F59E0B"),
-            new("traitement", "En traitement",      "0",      "en cours de traitement",    "#3B82F6"),
-            new("pretes",     "Prêtes à récupérer", "0",      "à remettre aux clients",    "#10B981"),
-            new("retard",     "En retard",          "0",      "date de retrait dépassée",  "#EF4444"),
-            new("ca",         "Chiffre d'affaires", "0 FCFA", "commandes de la période",   "#0F2A43"),
-            new("encaisse",   "Montants encaissés", "0 FCFA", "paiements nets de la période", "#14919B"),
-            new("reste",      "Reste à percevoir",  "0 FCFA", "soldes non réglés",         "#F59E0B"),
+            new("commandes",  "Commandes",          "0",      "déposées sur la période",   "Orange"),
+            new("attente",    "En attente",         "0",      "à prendre en charge",       "OrangeHover"),
+            new("traitement", "En traitement",      "0",      "en cours de traitement",    "NavyLight"),
+            new("pretes",     "Prêtes à récupérer", "0",      "à remettre aux clients",    "Success"),
+            new("retard",     "En retard",          "0",      "date de retrait dépassée",  "Danger"),
+            new("ca",         "Chiffre d'affaires", "0 FCFA", "commandes de la période",   "Navy"),
+            new("encaisse",   "Montants encaissés", "0 FCFA", "paiements nets de la période", "Orange"),
+            new("reste",      "Reste à percevoir",  "0 FCFA", "soldes non réglés",         "OrangeHover"),
         };
 
         Progress = new ObservableCollection<ProgressItem>
         {
-            new("En attente",         "#F59E0B"),
-            new("En traitement",      "#3B82F6"),
-            new("Prêtes à récupérer", "#10B981"),
+            new("En attente",         "OrangeHover"),
+            new("En traitement",      "NavyLight"),
+            new("Prêtes à récupérer", "Success"),
         };
 
         Orders = new ObservableCollection<OrderRow>();

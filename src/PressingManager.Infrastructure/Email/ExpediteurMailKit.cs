@@ -29,9 +29,12 @@ public sealed class ExpediteurMailKit : IExpediteurEmail
         var corps = new BodyBuilder { HtmlBody = message.CorpsHtml, TextBody = message.CorpsTexte };
         foreach (var image in message.Images)
         {
-            var ressource = corps.LinkedResources.Add(image.ContentId + ".png", image.Contenu, ContentType.Parse(image.TypeMime));
+            var extension = image.TypeMime == "image/jpeg" ? ".jpg" : ".png";
+            var ressource = corps.LinkedResources.Add(image.ContentId + extension, image.Contenu, ContentType.Parse(image.TypeMime));
             ressource.ContentId = image.ContentId;
         }
+        foreach (var piece in message.PiecesJointes ?? Array.Empty<PieceJointeEmail>())
+            corps.Attachments.Add(piece.NomFichier, piece.Contenu, ContentType.Parse(piece.TypeMime));
         mime.Body = corps.ToMessageBody();
 
         using var client = new SmtpClient { Timeout = 30_000 };

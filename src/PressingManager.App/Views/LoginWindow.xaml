@@ -5,7 +5,7 @@
         Width="940" Height="600"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="True"
-        Background="Transparent" ResizeMode="NoResize"
+        Background="{StaticResource TransparentBrush}" ResizeMode="NoResize"
         FontFamily="Segoe UI" UseLayoutRounding="True">
 
     <Window.Resources>
@@ -44,9 +44,9 @@
 
     <Grid>
         <!-- Ombre portée (séparée du contenu pour garder les animations fluides) -->
-        <Border Margin="20" CornerRadius="20" Background="White">
+        <Border Margin="20" CornerRadius="20" Background="{StaticResource Surface}">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="30" ShadowDepth="0" Opacity="0.35" Color="#0F2A3F"/>
+                <DropShadowEffect BlurRadius="30" ShadowDepth="0" Opacity="0.35" Color="{StaticResource NavyDarkColor}"/>
             </Border.Effect>
         </Border>
 
@@ -61,59 +61,52 @@
                     MouseLeftButtonDown="DragZone_MouseLeftButtonDown">
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#0F2A3F" Offset="0"/>
-                        <GradientStop Color="#14677A" Offset="0.62"/>
-                        <GradientStop Color="#1FA2A6" Offset="1"/>
+                        <GradientStop Color="{StaticResource NavyDarkColor}" Offset="0"/>
+                        <GradientStop Color="{StaticResource NavyLightColor}" Offset="0.62"/>
+                        <GradientStop Color="{StaticResource OrangeColor}" Offset="1"/>
                     </LinearGradientBrush>
                 </Border.Background>
 
                 <Grid>
                     <!-- Bulles de savon qui montent -->
                     <Canvas ClipToBounds="True" IsHitTestVisible="False">
-                        <Ellipse x:Name="B1" Width="60" Height="60" Canvas.Left="40"  Canvas.Top="640" Stroke="#55FFFFFF" StrokeThickness="2" Fill="#12FFFFFF"/>
-                        <Ellipse x:Name="B2" Width="28" Height="28" Canvas.Left="250" Canvas.Top="640" Stroke="#55FFFFFF" StrokeThickness="2" Fill="#12FFFFFF"/>
-                        <Ellipse x:Name="B3" Width="90" Height="90" Canvas.Left="120" Canvas.Top="640" Stroke="#44FFFFFF" StrokeThickness="2" Fill="#0EFFFFFF"/>
-                        <Ellipse x:Name="B4" Width="40" Height="40" Canvas.Left="300" Canvas.Top="640" Stroke="#55FFFFFF" StrokeThickness="2" Fill="#12FFFFFF"/>
-                        <Ellipse x:Name="B5" Width="20" Height="20" Canvas.Left="200" Canvas.Top="640" Stroke="#66FFFFFF" StrokeThickness="2" Fill="#14FFFFFF"/>
-                        <Ellipse x:Name="B6" Width="70" Height="70" Canvas.Left="20"  Canvas.Top="640" Stroke="#44FFFFFF" StrokeThickness="2" Fill="#0EFFFFFF"/>
+                        <Ellipse x:Name="B1" Width="60" Height="60" Canvas.Left="40"  Canvas.Top="640" Stroke="{StaticResource WhiteOutlineMid}" StrokeThickness="2" Fill="{StaticResource WhiteBubble}"/>
+                        <Ellipse x:Name="B2" Width="28" Height="28" Canvas.Left="250" Canvas.Top="640" Stroke="{StaticResource WhiteOutlineMid}" StrokeThickness="2" Fill="{StaticResource WhiteBubble}"/>
+                        <Ellipse x:Name="B3" Width="90" Height="90" Canvas.Left="120" Canvas.Top="640" Stroke="{StaticResource WhiteOutlineSoft}" StrokeThickness="2" Fill="{StaticResource WhiteBubbleSoft}"/>
+                        <Ellipse x:Name="B4" Width="40" Height="40" Canvas.Left="300" Canvas.Top="640" Stroke="{StaticResource WhiteOutlineMid}" StrokeThickness="2" Fill="{StaticResource WhiteBubble}"/>
+                        <Ellipse x:Name="B5" Width="20" Height="20" Canvas.Left="200" Canvas.Top="640" Stroke="{StaticResource WhiteOutline}" StrokeThickness="2" Fill="{StaticResource WhiteBubbleMid}"/>
+                        <Ellipse x:Name="B6" Width="70" Height="70" Canvas.Left="20"  Canvas.Top="640" Stroke="{StaticResource WhiteOutlineSoft}" StrokeThickness="2" Fill="{StaticResource WhiteBubbleSoft}"/>
                     </Canvas>
 
                     <StackPanel VerticalAlignment="Center" Margin="44,0,36,0">
-                        <!-- Logo : un cintre dessiné dans un médaillon -->
-                        <Grid Width="96" Height="96" HorizontalAlignment="Left">
-                            <Ellipse Fill="#22FFFFFF" Stroke="#66FFFFFF" StrokeThickness="1.5"/>
-                            <Viewbox Width="54" Height="40">
-                                <Canvas Width="94" Height="66">
-                                    <Path Data="M47,36 L47,28 C47,22 56,21 56,13 C56,7 50,3 45,4 C41,5 39,8 39,11"
-                                          Stroke="White" StrokeThickness="5"
-                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-                                    <Path Data="M47,34 L9,55 Q3,59 8,62 L86,62 Q91,59 85,55 Z"
-                                          Stroke="White" StrokeThickness="5" StrokeLineJoin="Round"/>
-                                </Canvas>
-                            </Viewbox>
-                        </Grid>
+                        <!-- Monogramme Pressing Manager -->
+                        <Border Width="96" Height="96" HorizontalAlignment="Left" CornerRadius="28"
+                                Background="{StaticResource NavyDark}" BorderBrush="{StaticResource Orange}" BorderThickness="2">
+                            <TextBlock Text="K" Foreground="{StaticResource Orange}" FontSize="72" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-8,0,0"/>
+                        </Border>
 
-                        <TextBlock Margin="0,26,0,0" FontSize="36" Foreground="White">
+                        <TextBlock Margin="0,26,0,0" FontSize="36" Foreground="{StaticResource Surface}">
                             <Run Text="Pressing" FontWeight="Light"/><Run Text=" Manager" FontWeight="Bold"/>
                         </TextBlock>
 
-                        <TextBlock Margin="0,12,0,0" FontSize="15" Foreground="#D9FFFFFF" TextWrapping="Wrap" LineHeight="23"
+                        <TextBlock Margin="0,12,0,0" FontSize="15" Foreground="{StaticResource WhiteSoftText}" TextWrapping="Wrap" LineHeight="23"
                                    Text="Du dépôt du vêtement jusqu'à sa remise au client, tout est suivi, au même endroit."/>
 
                         <WrapPanel Margin="0,26,0,0">
-                            <Border CornerRadius="14" Background="#22FFFFFF" Padding="12,5" Margin="0,0,8,8">
-                                <TextBlock Text="Commandes" FontSize="12" Foreground="White"/>
+                            <Border CornerRadius="14" Background="{StaticResource WhiteTint}" Padding="12,5" Margin="0,0,8,8">
+                                <TextBlock Text="Commandes" FontSize="12" Foreground="{StaticResource Surface}"/>
                             </Border>
-                            <Border CornerRadius="14" Background="#22FFFFFF" Padding="12,5" Margin="0,0,8,8">
-                                <TextBlock Text="Caisse" FontSize="12" Foreground="White"/>
+                            <Border CornerRadius="14" Background="{StaticResource WhiteTint}" Padding="12,5" Margin="0,0,8,8">
+                                <TextBlock Text="Caisse" FontSize="12" Foreground="{StaticResource Surface}"/>
                             </Border>
-                            <Border CornerRadius="14" Background="#22FFFFFF" Padding="12,5" Margin="0,0,8,8">
-                                <TextBlock Text="Rapports" FontSize="12" Foreground="White"/>
+                            <Border CornerRadius="14" Background="{StaticResource WhiteTint}" Padding="12,5" Margin="0,0,8,8">
+                                <TextBlock Text="Rapports" FontSize="12" Foreground="{StaticResource Surface}"/>
                             </Border>
                         </WrapPanel>
                     </StackPanel>
 
-                    <TextBlock Text="Version 1.0" FontSize="11" Foreground="#99FFFFFF"
+                    <TextBlock Text="Version 1.0" FontSize="11" Foreground="{StaticResource WhiteMuted}"
                                VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="44,0,0,22"/>
                 </Grid>
             </Border>
@@ -121,12 +114,12 @@
             <!-- ================= PANNEAU DROIT : le formulaire ================= -->
             <Grid Grid.Column="1">
                 <!-- Zone pour déplacer la fenêtre -->
-                <Border Height="46" VerticalAlignment="Top" Background="Transparent"
+                <Border Height="46" VerticalAlignment="Top" Background="{StaticResource TransparentBrush}"
                         MouseLeftButtonDown="DragZone_MouseLeftButtonDown"/>
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,14,0">
-                    <Button Style="{StaticResource WindowButton}" Content="&#xE921;" Click="Minimize_Click" ToolTip="Réduire"/>
-                    <Button Style="{StaticResource WindowCloseButton}" Content="&#xE8BB;" Click="Close_Click" ToolTip="Fermer" Margin="4,0,0,0"/>
+                    <Button Style="{StaticResource WindowButton}" Click="Minimize_Click" ToolTip="Réduire"><Path Data="M5,12 H19" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.7"/></Button>
+                    <Button Style="{StaticResource WindowCloseButton}" Click="Close_Click" ToolTip="Fermer" Margin="4,0,0,0"><Path Data="M6,6 L18,18 M18,6 L6,18" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.7"/></Button>
                 </StackPanel>
 
                 <StackPanel VerticalAlignment="Center" Margin="64,10,64,0" RenderTransformOrigin="0.5,0.5">
@@ -139,7 +132,7 @@
                                FontSize="14" Foreground="{StaticResource MutedBrush}" Margin="0,6,0,24" TextWrapping="Wrap"/>
 
                     <!-- Message d'erreur -->
-                    <Border Background="{StaticResource DangerBgBrush}" BorderBrush="#FECACA" BorderThickness="1"
+                    <Border Background="{StaticResource DangerBgBrush}" BorderBrush="{StaticResource DangerBorder}" BorderThickness="1"
                             CornerRadius="10" Padding="12,10" Margin="0,0,0,16"
                             Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
                         <Grid>
@@ -147,8 +140,8 @@
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="&#xE783;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                       Foreground="{StaticResource DangerBrush}" VerticalAlignment="Top" Margin="0,1,10,0"/>
+                            <Path Data="M12,2 L22,20 H2 Z M12,8 V13 M12,16 V17" Width="18" Height="18" Margin="0,1,10,0"
+                                  Stroke="{StaticResource DangerBrush}" StrokeThickness="1.7" StrokeLineJoin="Round"/>
                             <TextBlock Grid.Column="1" Text="{Binding ErrorMessage}" FontSize="13"
                                        Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap"/>
                         </Grid>
@@ -162,7 +155,7 @@
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="&#xE77B;" Style="{StaticResource FieldIcon}"/>
+                            <Path Data="M12,12 C14.5,12 16,10.2 16,7.5 C16,4.7 14.5,3 12,3 C9.5,3 8,4.7 8,7.5 C8,10.2 9.5,12 12,12 Z M4,21 C4,16.5 6.7,14 12,14 C17.3,14 20,16.5 20,21" Style="{StaticResource FieldIcon}"/>
                             <TextBox x:Name="UserBox" Grid.Column="1" Style="{StaticResource FieldTextBox}"
                                      Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}"/>
                         </Grid>
@@ -177,14 +170,14 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="&#xE72E;" Style="{StaticResource FieldIcon}"/>
+                            <Path Data="M6,10 V7 C6,3.7 8.5,2 12,2 C15.5,2 18,3.7 18,7 V10 M4,10 H20 V22 H4 Z M12,14 V18" Style="{StaticResource FieldIcon}"/>
                             <PasswordBox x:Name="PwdBox" Grid.Column="1" Style="{StaticResource FieldPasswordBox}"
                                          PasswordChanged="PwdBox_PasswordChanged"/>
                             <TextBox x:Name="PwdVisible" Grid.Column="1" Style="{StaticResource FieldTextBox}"
                                      Visibility="Collapsed"
                                      Text="{Binding Password, UpdateSourceTrigger=PropertyChanged}"/>
                             <ToggleButton x:Name="ShowPwd" Grid.Column="2" Style="{StaticResource EyeToggle}"
-                                          Content="&#xE7B3;" ToolTip="Afficher / masquer le mot de passe"
+                                          ToolTip="Afficher / masquer le mot de passe"
                                           Checked="ShowPwd_Checked" Unchecked="ShowPwd_Unchecked"/>
                         </Grid>
                     </Border>
@@ -195,7 +188,7 @@
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <Path Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center"
                                   Data="M10,2 A8,8 0 1 1 2,10"
-                                  Stroke="White" StrokeThickness="2.5"
+                                  Stroke="{StaticResource Surface}" StrokeThickness="2.5"
                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                   RenderTransformOrigin="0.5,0.5"
                                   Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
@@ -204,7 +197,7 @@
                                 </Path.RenderTransform>
                             </Path>
                             <TextBlock Text="{Binding ButtonText}" FontSize="15" FontWeight="SemiBold"
-                                       Foreground="White" VerticalAlignment="Center"/>
+                                       Foreground="{StaticResource Surface}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
 

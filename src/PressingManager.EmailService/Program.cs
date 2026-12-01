@@ -16,7 +16,12 @@ if (args.Length > 0 && args[0] == "generer-cle")
 }
 
 var cle = Environment.GetEnvironmentVariable("PRESSING_CLE_SECRETS");
-if (string.IsNullOrWhiteSpace(cle)) { Console.Error.WriteLine("Variable PRESSING_CLE_SECRETS manquante. Lancez d'abord : dotnet run -- generer-cle"); return 1; }
+if (string.IsNullOrWhiteSpace(cle))
+{
+    try { cle = CoffreSecretsEmail.ChargerCleBase64(); }
+    catch (Exception ex) { Console.Error.WriteLine("Coffre de secrets e-mail illisible : " + ex.Message); return 1; }
+}
+if (string.IsNullOrWhiteSpace(cle)) { Console.Error.WriteLine("Clé des secrets e-mail absente. Configurez l'e-mail depuis Paramètres ou utilisez la commande generer-cle."); return 1; }
 
 var entrepriseId = long.TryParse(Environment.GetEnvironmentVariable("PRESSING_ENTREPRISE"), out var e) ? e : 1;
 void Journal(string m) => Console.WriteLine($"{DateTime.Now:HH:mm:ss}  {m}");
@@ -25,7 +30,8 @@ await using var source = BaseDeDonnees.CreerSource();
 var protecteur = ProtecteurSecretAesGcm.DepuisBase64(cle);
 var configurations = new PostgresConfigurationSmtpRepository(source, protecteur);
 var service = new ServiceEnvoiEmails(
-    new PostgresFileEmailRepository(source), configurations, new ExpediteurMailKit(), new GenerateurQrCode(), Journal);
+    new PostgresFileEmailRepository(source), configurations, new ExpediteurMailKit(), new GenerateurQrCode(), Journal,
+    generateurDocuments: new GenerateurDocumentEmail());
 
 try
 {

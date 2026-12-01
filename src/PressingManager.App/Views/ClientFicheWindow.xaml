@@ -65,7 +65,7 @@
                                     <TextBlock VerticalAlignment="Center" TextWrapping="Wrap">
                                         <Run Text="{Binding Numero, Mode=OneWay}" FontWeight="SemiBold"/>
                                         <Run Text="{Binding NomComplet, Mode=OneWay}"/>
-                                        <Run Text="{Binding Telephone, Mode=OneWay}" Foreground="#6B7C8F"/>
+                                        <Run Text="{Binding Telephone, Mode=OneWay}" Foreground="{StaticResource TexteSecondaire}"/>
                                     </TextBlock>
                                     <Button Grid.Column="1" Style="{StaticResource BoutonLien}" Content="Ouvrir cette fiche"
                                             Command="{Binding DataContext.OuvrirDoublonCommand, RelativeSource={RelativeSource AncestorType=Window}}"

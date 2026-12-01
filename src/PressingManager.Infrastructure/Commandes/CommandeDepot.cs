@@ -23,6 +23,7 @@ public sealed record CommandeResume(long Id, string Numero, string Agence, long 
 {
     /// <summary>Libellé du statut pour l'écran (§4.6.3).</summary>
     public string StatutLibelle => CommandeDepot.LibelleStatut(Statut);
+    public string LibellePaiement => $"{Numero} · {Client} · reste {SoldeRestant:N0} {Devise}";
 }
 
 public sealed record CommandeDetail(long Id, string Numero, long AgenceId, long ClientId, string Statut, string ModeRemise,
@@ -125,7 +126,8 @@ public sealed class CommandeDepot : DepotBase
             "SELECT k.id, k.numero, k.agence_id, k.client_id, k.statut, k.mode_remise, k.date_depot, k.date_retrait_prevue, " +
             "k.sous_total, k.remise_exceptionnelle, k.remise_fidelite, k.montant_remise, k.montant_taxe, k.montant_total, " +
             "s.net_paye, s.solde_restant, k.devise_code, k.remise_motif, k.observations " +
-            "FROM commande k JOIN v_commande_solde s ON s.commande_id = k.id WHERE k.id = @c::bigint",
+            "FROM commande k JOIN v_commande_solde s ON s.commande_id = k.id WHERE k.id = @c::bigint " +
+            "AND (app_agence() IS NULL OR k.agence_id = app_agence())",
             r => new CommandeDetail(r.GetInt64(0), r.GetString(1), r.GetInt64(2), r.GetInt64(3), r.GetString(4), r.GetString(5),
                 r.GetFieldValue<DateTimeOffset>(6), Date(r, "date_retrait_prevue"), r.GetDecimal(8), r.GetDecimal(9),
                 r.GetDecimal(10), r.GetDecimal(11), r.GetDecimal(12), r.GetDecimal(13), r.GetDecimal(14), r.GetDecimal(15),

@@ -12,7 +12,7 @@ public sealed class FideliteClientView : UserControl
 {
     private readonly DataGrid _clients = CreerGrille(185);
     private readonly DataGrid _recompenses = CreerGrille(210);
-    private readonly TextBlock _resume = new() { FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = Brush("#0F2A3F"), TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _resume = new() { FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = Brush("NavyDark"), TextWrapping = TextWrapping.Wrap };
     private FideliteViewModel? _vm;
     private bool _chargeInitialEffectue;
 
@@ -34,9 +34,9 @@ public sealed class FideliteClientView : UserControl
             Height = 36,
             Padding = new Thickness(10, 6, 10, 6),
             VerticalContentAlignment = VerticalAlignment.Center,
-            Foreground = Brush("#243746"),
-            Background = Brushes.White,
-            BorderBrush = Brush("#C7D5DE"),
+            Foreground = Brush("Navy"),
+            Background = Brush("Surface"),
+            BorderBrush = Brush("BordCarte"),
             BorderThickness = new Thickness(1)
         };
         recherche.SetBinding(TextBox.TextProperty, new Binding("Recherche") { UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
@@ -74,8 +74,8 @@ public sealed class FideliteClientView : UserControl
             }
         };
 
-        var titre = new TextBlock { Text = "Fidélité client", FontSize = 27, FontWeight = FontWeights.Bold, Foreground = Brush("#0F2A3F") };
-        var sousTitre = new TextBlock { Text = "Consultez les commandes cumulées et les récompenses disponibles dans toutes les agences.", FontSize = 14, Foreground = Brush("#667887"), Margin = new Thickness(0, 4, 0, 16) };
+        var titre = new TextBlock { Text = "Fidélité client", FontSize = 27, FontWeight = FontWeights.Bold, Foreground = Brush("NavyDark") };
+        var sousTitre = new TextBlock { Text = "Consultez les commandes cumulées et les récompenses disponibles dans toutes les agences.", FontSize = 14, Foreground = Brush("TexteSecondaire"), Margin = new Thickness(0, 4, 0, 16) };
 
         var barre = new WrapPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         barre.Children.Add(recherche);
@@ -86,8 +86,8 @@ public sealed class FideliteClientView : UserControl
 
         var progression = new Border
         {
-            Background = Brush("#EAF5F5"),
-            BorderBrush = Brush("#C7E2E5"),
+            Background = Brush("OrangeSoftColor"),
+            BorderBrush = Brush("BordCarte"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(12),
             Padding = new Thickness(16),
@@ -96,7 +96,7 @@ public sealed class FideliteClientView : UserControl
             {
                 Children =
                 {
-                    new TextBlock { Text = "PROGRESSION & SOLDE", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Brush("#14677A"), Margin = new Thickness(0, 0, 0, 4) },
+                    new TextBlock { Text = "PROGRESSION & SOLDE", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Brush("NavyLight"), Margin = new Thickness(0, 0, 0, 4) },
                     _resume
                 }
             }
@@ -114,7 +114,7 @@ public sealed class FideliteClientView : UserControl
         };
 
         var entete = new StackPanel { Margin = new Thickness(0, 0, 0, 12), Children = { titre, sousTitre } };
-        var racine = new DockPanel { Margin = new Thickness(28), Background = Brush("#F4F7FA") };
+        var racine = new DockPanel { Margin = new Thickness(28), Background = Brush("FondColor") };
         DockPanel.SetDock(entete, Dock.Top);
         racine.Children.Add(entete);
         racine.Children.Add(new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = contenu });
@@ -123,11 +123,11 @@ public sealed class FideliteClientView : UserControl
 
     private static Border Carte(UIElement child, Thickness margin) => new()
     {
-        Background = Brushes.White,
+        Background = Brush("Surface"),
         CornerRadius = new CornerRadius(14),
         Padding = new Thickness(14),
         Margin = margin,
-        BorderBrush = Brush("#E2EAF0"),
+        BorderBrush = Brush("BordCarte"),
         BorderThickness = new Thickness(1),
         Child = child
     };
@@ -138,23 +138,23 @@ public sealed class FideliteClientView : UserControl
         IsReadOnly = true,
         SelectionMode = DataGridSelectionMode.Single,
         Height = hauteur,
-        Background = Brushes.White,
+        Background = Brush("Surface"),
         BorderThickness = new Thickness(0),
         RowHeight = 34,
         GridLinesVisibility = DataGridGridLinesVisibility.Horizontal,
-        HorizontalGridLinesBrush = Brush("#EDF2F6"),
-        AlternatingRowBackground = Brush("#F9FBFD"),
+        HorizontalGridLinesBrush = Brush("BordCarte"),
+        AlternatingRowBackground = Brush("TableStripeColor"),
         ColumnHeaderStyle = StyleEnTeteGrille()
     };
 
     private static Style StyleEnTeteGrille()
     {
         var style = new Style(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader));
-        style.Setters.Add(new Setter(Control.BackgroundProperty, Brush("#F0F6F8")));
-        style.Setters.Add(new Setter(Control.ForegroundProperty, Brush("#0F2A3F")));
+        style.Setters.Add(new Setter(Control.BackgroundProperty, Brush("FondColor")));
+        style.Setters.Add(new Setter(Control.ForegroundProperty, Brush("NavyDark")));
         style.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.SemiBold));
         style.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(10, 8, 10, 8)));
-        style.Setters.Add(new Setter(Control.BorderBrushProperty, Brush("#DCE6EC")));
+        style.Setters.Add(new Setter(Control.BorderBrushProperty, Brush("BordCarte")));
         style.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(0, 0, 0, 1)));
         return style;
     }
@@ -164,7 +164,7 @@ public sealed class FideliteClientView : UserControl
         Text = text,
         FontSize = 15,
         FontWeight = FontWeights.SemiBold,
-        Foreground = Brush("#14677A"),
+        Foreground = Brush("NavyLight"),
         Margin = new Thickness(0, 0, 0, 10)
     };
 
@@ -177,13 +177,22 @@ public sealed class FideliteClientView : UserControl
         Height = 36,
         Padding = new Thickness(16, 4, 16, 4),
         Margin = new Thickness(10, 0, 0, 0),
-        Background = principal ? Brush("#14677A") : Brushes.White,
-        Foreground = principal ? Brushes.White : Brush("#14677A"),
-        BorderBrush = Brush("#14677A"),
+        Background = principal ? Brush("NavyLight") : Brush("Surface"),
+        Foreground = principal ? Brush("Surface") : Brush("NavyLight"),
+        BorderBrush = Brush("NavyLight"),
         BorderThickness = new Thickness(1),
         FontWeight = FontWeights.SemiBold,
         Cursor = System.Windows.Input.Cursors.Hand
     };
 
-    private static SolidColorBrush Brush(string hex) => new((Color)ColorConverter.ConvertFromString(hex));
+    private static SolidColorBrush Brush(string key)
+    {
+        var resource = Application.Current.FindResource(key);
+        return resource switch
+        {
+            SolidColorBrush brush => brush,
+            Color color => new SolidColorBrush(color),
+            _ => throw new InvalidOperationException($"Le jeton de couleur « {key} » est invalide.")
+        };
+    }
 }

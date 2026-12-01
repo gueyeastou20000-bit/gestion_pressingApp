@@ -13,12 +13,12 @@ public sealed class RapportsView : UserControl
     {
         AutoGenerateColumns = true,
         IsReadOnly = true,
-        Background = Brushes.White,
+        Background = Brush("Surface"),
         BorderThickness = new Thickness(0),
         RowHeight = 34,
         GridLinesVisibility = DataGridGridLinesVisibility.Horizontal,
-        HorizontalGridLinesBrush = Brush("#EDF2F6"),
-        AlternatingRowBackground = Brush("#F9FBFD"),
+        HorizontalGridLinesBrush = Brush("BordCarte"),
+        AlternatingRowBackground = Brush("TableStripeColor"),
         ColumnHeaderStyle = StyleEnTeteGrille()
     };
 
@@ -60,10 +60,10 @@ public sealed class RapportsView : UserControl
             }
         };
 
-        var titre = new TextBlock { Text = "Rapports", FontSize = 27, FontWeight = FontWeights.Bold, Foreground = Brush("#0F2A3F") };
-        var sousTitre = new TextBlock { Text = "Produisez les indicateurs d’activité, d’encaissement, de chiffre d’affaires et de performance.", FontSize = 14, Foreground = Brush("#667887"), Margin = new Thickness(0, 4, 0, 16) };
+        var titre = new TextBlock { Text = "Rapports", FontSize = 27, FontWeight = FontWeights.Bold, Foreground = Brush("NavyDark") };
+        var sousTitre = new TextBlock { Text = "Produisez les indicateurs d’activité, d’encaissement, de chiffre d’affaires et de performance.", FontSize = 14, Foreground = Brush("TexteSecondaire"), Margin = new Thickness(0, 4, 0, 16) };
 
-        var filtreTitre = new TextBlock { Text = "Paramètres du rapport", FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Brush("#14677A"), Margin = new Thickness(0, 0, 0, 10) };
+        var filtreTitre = new TextBlock { Text = "Paramètres du rapport", FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Brush("NavyLight"), Margin = new Thickness(0, 0, 0, 10) };
         var barre = new WrapPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         barre.Children.Add(type);
         barre.Children.Add(debut);
@@ -73,8 +73,8 @@ public sealed class RapportsView : UserControl
 
         var filtres = new Border
         {
-            Background = Brush("#EAF5F5"),
-            BorderBrush = Brush("#C7E2E5"),
+            Background = Brush("OrangeSoftColor"),
+            BorderBrush = Brush("BordCarte"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(12),
             Padding = new Thickness(14),
@@ -84,15 +84,15 @@ public sealed class RapportsView : UserControl
 
         var carte = new Border
         {
-            Background = Brushes.White,
+            Background = Brush("Surface"),
             CornerRadius = new CornerRadius(14),
             Padding = new Thickness(14),
-            BorderBrush = Brush("#E2EAF0"),
+            BorderBrush = Brush("BordCarte"),
             BorderThickness = new Thickness(1),
             Child = _grille
         };
 
-        var racine = new DockPanel { Margin = new Thickness(28), Background = Brush("#F4F7FA") };
+        var racine = new DockPanel { Margin = new Thickness(28), Background = Brush("FondColor") };
         DockPanel.SetDock(titre, Dock.Top);
         DockPanel.SetDock(sousTitre, Dock.Top);
         DockPanel.SetDock(filtres, Dock.Top);
@@ -111,19 +111,19 @@ public sealed class RapportsView : UserControl
         Margin = new Thickness(0, 0, 10, 0),
         Padding = new Thickness(6, 4, 6, 4),
         VerticalContentAlignment = VerticalAlignment.Center,
-        Background = Brushes.White,
-        BorderBrush = Brush("#C7D5DE"),
+        Background = Brush("Surface"),
+        BorderBrush = Brush("BordCarte"),
         BorderThickness = new Thickness(1)
     };
 
     private static Style StyleEnTeteGrille()
     {
         var style = new Style(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader));
-        style.Setters.Add(new Setter(Control.BackgroundProperty, Brush("#F0F6F8")));
-        style.Setters.Add(new Setter(Control.ForegroundProperty, Brush("#0F2A3F")));
+        style.Setters.Add(new Setter(Control.BackgroundProperty, Brush("FondColor")));
+        style.Setters.Add(new Setter(Control.ForegroundProperty, Brush("NavyDark")));
         style.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.SemiBold));
         style.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(10, 8, 10, 8)));
-        style.Setters.Add(new Setter(Control.BorderBrushProperty, Brush("#DCE6EC")));
+        style.Setters.Add(new Setter(Control.BorderBrushProperty, Brush("BordCarte")));
         style.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(0, 0, 0, 1)));
         return style;
     }
@@ -134,13 +134,22 @@ public sealed class RapportsView : UserControl
         Height = 36,
         Padding = new Thickness(16, 4, 16, 4),
         Margin = new Thickness(0, 0, 10, 0),
-        Background = principal ? Brush("#14677A") : Brushes.White,
-        Foreground = principal ? Brushes.White : Brush("#14677A"),
-        BorderBrush = Brush("#14677A"),
+        Background = principal ? Brush("NavyLight") : Brush("Surface"),
+        Foreground = principal ? Brush("Surface") : Brush("NavyLight"),
+        BorderBrush = Brush("NavyLight"),
         BorderThickness = new Thickness(1),
         FontWeight = FontWeights.SemiBold,
         Cursor = System.Windows.Input.Cursors.Hand
     };
 
-    private static SolidColorBrush Brush(string hex) => new((Color)ColorConverter.ConvertFromString(hex));
+    private static SolidColorBrush Brush(string key)
+    {
+        var resource = Application.Current.FindResource(key);
+        return resource switch
+        {
+            SolidColorBrush brush => brush,
+            Color color => new SolidColorBrush(color),
+            _ => throw new InvalidOperationException($"Le jeton de couleur « {key} » est invalide.")
+        };
+    }
 }

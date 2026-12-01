@@ -54,6 +54,10 @@ public class CommandesViewModel : PageViewModel
             () => Statut is "EN_ATTENTE" or "EN_TRAITEMENT" or "TERMINEE" && SessionApp.A(Permissions.RemiseExceptionnelle));
         RetourCommand = new RelayCommand(RetourAsync);
         VoirClientCommand = new RelayCommand(() => { if (Detail is { } d) _main.OuvrirClient(d.ClientId); }, () => Detail is not null);
+        PayerCommand = new RelayCommand(() => { if (Detail is { } d) _main.OuvrirPaiement(d.Id); },
+            () => Detail is { SoldeRestant: > 0 } && SessionApp.A(Permissions.PaiementEnregistrer));
+        DemanderLivraisonCommand = new RelayCommand(() => { if (Detail is { } d) _main.OuvrirDemandeLivraison(d.Id); },
+            () => Detail?.Statut == "TERMINEE" && SessionApp.A(Permissions.LivraisonDemander));
         NouvelleCommandeCommand = new RelayCommand(() => _main.OuvrirNouvelleCommande(EnDetail ? Detail?.ClientId : null),
             () => SessionApp.A(Permissions.CommandeCreer) && SessionApp.AgenceTravail is not null);
     }
@@ -124,6 +128,8 @@ public class CommandesViewModel : PageViewModel
     public RelayCommand NouvelleCommandeCommand { get; }
     public RelayCommand RetourCommand { get; }
     public RelayCommand VoirClientCommand { get; }
+    public RelayCommand PayerCommand { get; }
+    public RelayCommand DemanderLivraisonCommand { get; }
 
     public override async Task ChargerAsync()
     {

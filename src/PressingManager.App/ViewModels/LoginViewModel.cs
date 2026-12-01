@@ -1,4 +1,5 @@
 using System;
+using System.Net.Sockets;
 using System.Threading.Tasks;
 using PressingManager.App.Common;
 using PressingManager.Core.Auth;
@@ -83,8 +84,21 @@ public class LoginViewModel : ViewModelBase
             ErrorMessage = result.Message;
             LoginFailed?.Invoke();
         }
-        catch (Exception)
+        catch (Npgsql.PostgresException e)
         {
+            PressingManager.App.App.Journaliser(e);
+            ErrorMessage = e.MessageText;
+            LoginFailed?.Invoke();
+        }
+        catch (Npgsql.NpgsqlException e) when (ConnexionRefusee(e))
+        {
+            PressingManager.App.App.Journaliser(e);
+            ErrorMessage = "PostgreSQL est arrêté ou n'écoute pas sur localhost:5432. Démarrez le service PostgreSQL 17, puis réessayez.";
+            LoginFailed?.Invoke();
+        }
+        catch (Exception e)
+        {
+            PressingManager.App.App.Journaliser(e);
             ErrorMessage = "Une erreur est survenue. Vérifiez la connexion à la base de données.";
             LoginFailed?.Invoke();
         }
@@ -92,5 +106,13 @@ public class LoginViewModel : ViewModelBase
         {
             IsBusy = false;
         }
+    }
+
+    private static bool ConnexionRefusee(Exception erreur)
+    {
+        for (var courante = erreur; courante is not null; courante = courante.InnerException)
+            if (courante is SocketException socket && socket.SocketErrorCode == SocketError.ConnectionRefused)
+                return true;
+        return false;
     }
 }

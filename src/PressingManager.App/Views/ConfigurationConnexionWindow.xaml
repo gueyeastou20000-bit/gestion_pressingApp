@@ -5,14 +5,14 @@
         Width="940" Height="620"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="True"
-        Background="Transparent" ResizeMode="NoResize"
+        Background="{StaticResource TransparentBrush}" ResizeMode="NoResize"
         FontFamily="Segoe UI" UseLayoutRounding="True">
 
     <Grid>
         <!-- Ombre portée -->
-        <Border Margin="20" CornerRadius="20" Background="White">
+        <Border Margin="20" CornerRadius="20" Background="{StaticResource Surface}">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="30" ShadowDepth="0" Opacity="0.35" Color="#0F2A3F"/>
+                <DropShadowEffect BlurRadius="30" ShadowDepth="0" Opacity="0.35" Color="{StaticResource NavyDarkColor}"/>
             </Border.Effect>
         </Border>
 
@@ -27,59 +27,59 @@
                     MouseLeftButtonDown="DragZone_MouseLeftButtonDown">
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#0F2A3F" Offset="0"/>
-                        <GradientStop Color="#14677A" Offset="0.62"/>
-                        <GradientStop Color="#1FA2A6" Offset="1"/>
+                        <GradientStop Color="{StaticResource NavyDarkColor}" Offset="0"/>
+                        <GradientStop Color="{StaticResource NavyLightColor}" Offset="0.62"/>
+                        <GradientStop Color="{StaticResource OrangeColor}" Offset="1"/>
                     </LinearGradientBrush>
                 </Border.Background>
 
                 <Grid>
                     <StackPanel VerticalAlignment="Center" Margin="44,0,36,0">
                         <Grid Width="96" Height="96" HorizontalAlignment="Left">
-                            <Ellipse Fill="#22FFFFFF" Stroke="#66FFFFFF" StrokeThickness="1.5"/>
+                            <Ellipse Fill="{StaticResource WhiteTint}" Stroke="{StaticResource WhiteOutline}" StrokeThickness="1.5"/>
                             <Viewbox Width="54" Height="40">
                                 <Canvas Width="94" Height="66">
                                     <Path Data="M47,36 L47,28 C47,22 56,21 56,13 C56,7 50,3 45,4 C41,5 39,8 39,11"
-                                          Stroke="White" StrokeThickness="5"
+                                          Stroke="{StaticResource Surface}" StrokeThickness="5"
                                           StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
                                     <Path Data="M47,34 L9,55 Q3,59 8,62 L86,62 Q91,59 85,55 Z"
-                                          Stroke="White" StrokeThickness="5" StrokeLineJoin="Round"/>
+                                          Stroke="{StaticResource Surface}" StrokeThickness="5" StrokeLineJoin="Round"/>
                                 </Canvas>
                             </Viewbox>
                         </Grid>
 
-                        <TextBlock Margin="0,26,0,0" FontSize="32" Foreground="White" TextWrapping="Wrap">
+                        <TextBlock Margin="0,26,0,0" FontSize="32" Foreground="{StaticResource Surface}" TextWrapping="Wrap">
                             <Run Text="Bienvenue dans" FontWeight="Light"/>
                             <LineBreak/>
                             <Run Text="Pressing" FontWeight="Light"/><Run Text=" Manager" FontWeight="Bold"/>
                         </TextBlock>
 
-                        <TextBlock Margin="0,14,0,0" FontSize="14" Foreground="#D9FFFFFF" TextWrapping="Wrap" LineHeight="22"
+                        <TextBlock Margin="0,14,0,0" FontSize="14" Foreground="{StaticResource WhiteSoftText}" TextWrapping="Wrap" LineHeight="22"
                                    Text="Avant de vous connecter, indiquez où se trouve la base de données PostgreSQL de votre pressing. Ces informations ne seront demandées qu'une seule fois."/>
 
-                        <Border Margin="0,26,0,0" CornerRadius="10" Background="#22FFFFFF" Padding="14,10">
+                        <Border Margin="0,26,0,0" CornerRadius="10" Background="{StaticResource WhiteTint}" Padding="14,10">
                             <StackPanel>
-                                <TextBlock Text="Compte applicatif attendu" FontSize="12" Foreground="#D9FFFFFF"/>
-                                <TextBlock Text="pressing_app" FontSize="14" FontWeight="SemiBold" Foreground="White" Margin="0,4,0,0"/>
+                                <TextBlock Text="Compte applicatif attendu" FontSize="12" Foreground="{StaticResource WhiteSoftText}"/>
+                                <TextBlock Text="pressing_app" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Surface}" Margin="0,4,0,0"/>
                                 <TextBlock Text="Le compte postgres ne doit jamais être utilisé ici."
-                                           FontSize="11.5" Foreground="#B3FFFFFF" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                           FontSize="11.5" Foreground="{StaticResource WhiteOutlineHigh}" Margin="0,6,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
 
-                    <TextBlock Text="Version 1.0" FontSize="11" Foreground="#99FFFFFF"
+                    <TextBlock Text="Version 1.0" FontSize="11" Foreground="{StaticResource WhiteMuted}"
                                VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="44,0,0,22"/>
                 </Grid>
             </Border>
 
             <!-- ================= PANNEAU DROIT : formulaire ================= -->
             <Grid Grid.Column="1">
-                <Border Height="46" VerticalAlignment="Top" Background="Transparent"
+                <Border Height="46" VerticalAlignment="Top" Background="{StaticResource TransparentBrush}"
                         MouseLeftButtonDown="DragZone_MouseLeftButtonDown"/>
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,14,0">
-                    <Button Style="{StaticResource WindowButton}" Content="&#xE921;" Click="Minimize_Click" ToolTip="Réduire"/>
-                    <Button Style="{StaticResource WindowCloseButton}" Content="&#xE8BB;" Click="Close_Click" ToolTip="Fermer" Margin="4,0,0,0"/>
+                    <Button Style="{StaticResource WindowButton}" Click="Minimize_Click" ToolTip="Réduire"><Path Data="M5,12 H19" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.7"/></Button>
+                    <Button Style="{StaticResource WindowCloseButton}" Click="Close_Click" ToolTip="Fermer" Margin="4,0,0,0"><Path Data="M6,6 L18,18 M18,6 L6,18" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.7"/></Button>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,46,0,0">
@@ -90,15 +90,15 @@
 
                         <!-- Zone de message d'erreur (même style que login) -->
                         <Border x:Name="MessageErreurBorder" Visibility="Collapsed"
-                                Background="{StaticResource DangerBgBrush}" BorderBrush="#FECACA" BorderThickness="1"
+                                Background="{StaticResource DangerBgBrush}" BorderBrush="{StaticResource DangerBorder}" BorderThickness="1"
                                 CornerRadius="10" Padding="12,10" Margin="0,0,0,14">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="&#xE783;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                           Foreground="{StaticResource DangerBrush}" VerticalAlignment="Top" Margin="0,1,10,0"/>
+                                <Path Data="M12,2 L22,20 H2 Z M12,8 V13 M12,16 V17" Width="18" Height="18" Margin="0,1,10,0"
+                                      Stroke="{StaticResource DangerBrush}" StrokeThickness="1.7" StrokeLineJoin="Round"/>
                                 <TextBlock x:Name="MessageErreur" Grid.Column="1" FontSize="13"
                                            Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap"/>
                             </Grid>
@@ -119,7 +119,7 @@
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="&#xE968;" Style="{StaticResource FieldIcon}"/>
+                                        <Path Data="M3,4 H21 V20 H3 Z M7,8 H8 M12,8 H13 M7,12 H8 M12,12 H13 M6,16 H18" Style="{StaticResource FieldIcon}"/>
                                         <TextBox x:Name="HoteBox" Grid.Column="1" Style="{StaticResource FieldTextBox}"/>
                                     </Grid>
                                 </Border>
@@ -132,7 +132,7 @@
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="&#xE8AB;" Style="{StaticResource FieldIcon}"/>
+                                        <Path Data="M4,7 H20 M7,4 V10 M4,17 H20 M16,14 V20" Style="{StaticResource FieldIcon}"/>
                                         <TextBox x:Name="PortBox" Grid.Column="1" Style="{StaticResource FieldTextBox}" Text="5432"/>
                                     </Grid>
                                 </Border>
@@ -147,7 +147,7 @@
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="&#xE8B7;" Style="{StaticResource FieldIcon}"/>
+                                <Path Data="M4,6 C4,3 20,3 20,6 V18 C20,21 4,21 4,18 Z M4,6 C4,9 20,9 20,6 M4,12 C4,15 20,15 20,12" Style="{StaticResource FieldIcon}"/>
                                 <TextBox x:Name="BaseBox" Grid.Column="1" Style="{StaticResource FieldTextBox}"/>
                             </Grid>
                         </Border>
@@ -160,7 +160,7 @@
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="&#xE77B;" Style="{StaticResource FieldIcon}"/>
+                                <Path Data="M12,12 C14.5,12 16,10.2 16,7.5 C16,4.7 14.5,3 12,3 C9.5,3 8,4.7 8,7.5 C8,10.2 9.5,12 12,12 Z M4,21 C4,16.5 6.7,14 12,14 C17.3,14 20,16.5 20,21" Style="{StaticResource FieldIcon}"/>
                                 <TextBox x:Name="UtilisateurBox" Grid.Column="1" Style="{StaticResource FieldTextBox}"/>
                             </Grid>
                         </Border>
@@ -174,7 +174,7 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="&#xE72E;" Style="{StaticResource FieldIcon}"/>
+                                <Path Data="M6,10 V7 C6,3.7 8.5,2 12,2 C15.5,2 18,3.7 18,7 V10 M4,10 H20 V22 H4 Z M12,14 V18" Style="{StaticResource FieldIcon}"/>
                                 <PasswordBox x:Name="MotDePasseBox" Grid.Column="1"
                                              Style="{StaticResource FieldPasswordBox}"
                                              PasswordChanged="MotDePasseBox_PasswordChanged"/>
@@ -182,7 +182,7 @@
                                          Style="{StaticResource FieldTextBox}"
                                          Visibility="Collapsed"/>
                                 <ToggleButton x:Name="ShowPwd" Grid.Column="2" Style="{StaticResource EyeToggle}"
-                                              Content="&#xE7B3;" ToolTip="Afficher / masquer le mot de passe"
+                                              ToolTip="Afficher / masquer le mot de passe"
                                               Checked="ShowPwd_Checked" Unchecked="ShowPwd_Unchecked"/>
                             </Grid>
                         </Border>
@@ -202,7 +202,7 @@
                                     Click="Valider_Click"
                                     Style="{StaticResource PrimaryButton}">
                                 <TextBlock Text="Tester et continuer" FontSize="15" FontWeight="SemiBold"
-                                           Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                           Foreground="{StaticResource Surface}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Button>
                         </Grid>
 
