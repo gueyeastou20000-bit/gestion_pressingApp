@@ -28,6 +28,7 @@ public sealed class GenerateurDocumentEmail : IGenerateurDocumentEmail
             TypesEmail.PaiementRecu => "REÇU DE PAIEMENT",
             TypesEmail.Remboursement => "REÇU DE REMBOURSEMENT",
             TypesEmail.LivraisonConfirmee => "REÇU FINAL DE LIVRAISON",
+            TypesEmail.RapportCommande => "RÉCAPITULATIF DE COMMANDE",
             TypesEmail.DemandePaiement => "FACTURE — DEMANDE DE PAIEMENT",
             _ => "FACTURE / NOTE DE COMMANDE"
         };
@@ -219,6 +220,7 @@ public sealed class GenerateurDocumentEmail : IGenerateurDocumentEmail
             TypesEmail.DemandePaiement => "Facture",
             TypesEmail.LivraisonConfirmee => "Recu_final",
             TypesEmail.LivraisonQrClient => "Facture_actualisee",
+            TypesEmail.RapportCommande => "Rapport_commande",
             _ => "Commande"
         };
         var sur = new string(numero.Where(c => char.IsLetterOrDigit(c) || c is '-' or '_').ToArray());

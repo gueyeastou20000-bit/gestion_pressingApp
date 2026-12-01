@@ -13,6 +13,8 @@ public static class TypesEmail
     public const string DemandePaiement = "DEMANDE_PAIEMENT";
     public const string PaiementRecu = "PAIEMENT_RECU";
     public const string Remboursement = "REMBOURSEMENT";
+    public const string RapportCommande = "RAPPORT_COMMANDE";
+    public const string MessagePromotion = "MESSAGE_PROMOTION";
 }
 
 public enum SecuriteSmtp

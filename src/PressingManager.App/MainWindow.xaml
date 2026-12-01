@@ -4,6 +4,7 @@
         xmlns:vm="clr-namespace:PressingManager.App.ViewModels"
         xmlns:views="clr-namespace:PressingManager.App.Views"
         Title="Pressing Manager"
+        Icon="pack://application:,,,/PressingManager.App;component/Assets/Brand/K_manager_pressing.ico"
         Width="1320" Height="800" MinWidth="1200" MinHeight="700"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource Fond}" FontFamily="Segoe UI">
@@ -85,8 +86,8 @@
                                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource SidebarHover}"/>
                                         </Trigger>
                                         <Trigger Property="IsSelected" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource SidebarSelected}"/>
-                                            <Setter Property="Foreground" Value="{StaticResource Surface}"/>
+                                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Orange}"/>
+                                            <Setter Property="Foreground" Value="{StaticResource NavyDark}"/>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -162,8 +163,8 @@
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding MenuReplie, Converter={StaticResource InverseVisibleSi}}">
-                        <Border Width="40" Height="40" CornerRadius="13" Background="{StaticResource Navy}" BorderBrush="{StaticResource Orange}" BorderThickness="1.5">
-                            <TextBlock Text="K" Foreground="{StaticResource Orange}" FontSize="29" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-3,0,0"/>
+                        <Border Width="40" Height="40" CornerRadius="13" Background="{StaticResource Navy}" BorderBrush="{StaticResource Orange}" BorderThickness="1.5" Padding="4">
+                            <Image Source="pack://application:,,,/PressingManager.App;component/Assets/Brand/K_manager_pressing.ico" Stretch="Uniform"/>
                         </Border>
                         <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" FontSize="17" Foreground="{StaticResource Surface}">
                             <Run Text="Pressing" FontWeight="Light"/><Run Text=" Manager" FontWeight="Bold"/>

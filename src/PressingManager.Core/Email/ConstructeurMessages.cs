@@ -106,13 +106,25 @@ public sealed class ConstructeurMessages
                 if (d.Texte("moyen") is { } moyenRemboursement) corps.Detail("Mode", moyenRemboursement);
                 corps.Paragraphe("Vous trouverez le reçu de remboursement en PDF ci-joint.");
                 break;
+            case TypesEmail.RapportCommande:
+                objet = $"Récapitulatif de commande — n° {Requis(d, "numero")}";
+                corps.Titre("Récapitulatif de votre commande");
+                corps.Paragraphe($"Voici le détail de la commande {Requis(d, "numero")}, avec les montants enregistrés à ce jour.");
+                AjouterDetailsCommande(corps, d);
+                corps.Paragraphe("Le récapitulatif complet est joint en PDF.");
+                break;
+            case TypesEmail.MessagePromotion:
+                objet = Requis(d, "objet");
+                corps.Titre(objet);
+                corps.Paragraphe(Requis(d, "message"));
+                break;
             default:
                 throw new InvalidOperationException($"Type d’e-mail inconnu : {email.TypeEmail}");
         }
 
         corps.Signature(d.Texte("agence"), d);
         var sujet = d.Texte("agence") is { Length: > 0 } nomAgence ? $"[{nomAgence}] {objet}" : objet;
-        var joindreDocument = email.TypeEmail is TypesEmail.CommandeEnregistree or TypesEmail.DemandePaiement or
+        var joindreDocument = email.TypeEmail is TypesEmail.CommandeEnregistree or TypesEmail.DemandePaiement or TypesEmail.RapportCommande or
             TypesEmail.PaiementRecu or TypesEmail.Remboursement or TypesEmail.LivraisonConfirmee or TypesEmail.LivraisonQrClient;
         var pieces = _documents is null || !joindreDocument ? Array.Empty<PieceJointeEmail>() : new[] { _documents.Generer(email, logo, logoMime) };
         return new MessageEmail(email.DestinataireEmail, email.DestinataireNom, sujet, corps.Html(), corps.Texte(), images, pieces);

@@ -63,6 +63,22 @@ public sealed class ServiceEnvoiEmails
         return new ResumeCycle(envoyes, echecs, reportes);
     }
 
+    /// <summary>Envoie une entrée précise de la file, sans consommer les messages plus anciens.</summary>
+    public async Task<ResumeCycle?> EnvoyerImmediatementAsync(long emailId, CancellationToken ct = default)
+    {
+        if (_file is not IFileEmailCiblable ciblable)
+            throw new NotSupportedException("Le dépôt d'e-mails ne permet pas la réservation ciblée.");
+        await using var reservation = await ciblable.ReserverAsync(emailId, ct);
+        if (reservation is null) return null;
+        var issue = await TraiterAsync(reservation, ct);
+        return issue switch
+        {
+            Issue.Envoye => new ResumeCycle(1, 0, 0),
+            Issue.Echec => new ResumeCycle(0, 1, 0),
+            _ => new ResumeCycle(0, 0, 1)
+        };
+    }
+
     /// <summary>Bouton « e-mail de test » (CDC §4.14.2) : envoie un message simple avec la configuration de l'entreprise.</summary>
     public async Task EnvoyerTestAsync(long entrepriseId, string destinataire, CancellationToken ct = default)
     {

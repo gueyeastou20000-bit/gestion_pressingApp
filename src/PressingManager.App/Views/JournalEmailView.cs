@@ -16,6 +16,7 @@ public sealed class JournalEmailView : UserControl
     private readonly Button _traiterFile = Bouton("Lancer EmailService", false);
     private readonly Button _renvoyer = Bouton("Renvoyer l’échec", true);
     private readonly Button _configurer = Bouton("Configurer l’e-mail", false);
+    private readonly Button _envoyerManuel = Bouton("Envoyer un mail", true);
     private JournalEmailViewModel? _vm;
     private bool _chargeInitialEffectue;
 
@@ -68,6 +69,13 @@ public sealed class JournalEmailView : UserControl
             fenetre.ShowDialog();
         };
 
+        _envoyerManuel.Click += (_, _) =>
+        {
+            var fenetre = new EnvoiEmailClientWindow { Owner = Application.Current.MainWindow };
+            fenetre.ShowDialog();
+            if (fenetre.DialogResult == true && _vm is not null) _ = _vm.ChargerAsync();
+        };
+
         _grille.SelectionChanged += (_, _) =>
         {
             var ligne = _grille.SelectedItem as JournalEmailLigne;
@@ -82,6 +90,7 @@ public sealed class JournalEmailView : UserControl
             _grille.ItemsSource = _vm.Emails;
             _renvoyer.Visibility = _vm.PeutRenvoyer ? Visibility.Visible : Visibility.Collapsed;
             _configurer.Visibility = _vm.PeutConfigurer ? Visibility.Visible : Visibility.Collapsed;
+            _envoyerManuel.Visibility = _vm.PeutEnvoyerManuel ? Visibility.Visible : Visibility.Collapsed;
             ActualiserEtat(null);
         };
 
@@ -104,6 +113,7 @@ public sealed class JournalEmailView : UserControl
         barre.Children.Add(_traiterFile);
         barre.Children.Add(_renvoyer);
         barre.Children.Add(_configurer);
+        barre.Children.Add(_envoyerManuel);
 
         var bandeauAction = new Border
         {

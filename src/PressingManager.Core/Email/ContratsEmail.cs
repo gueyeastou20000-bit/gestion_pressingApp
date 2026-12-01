@@ -37,6 +37,12 @@ public interface IFileEmailRepository
     Task<IReservationEmail?> ReserverProchainAsync(CancellationToken ct = default);
 }
 
+/// <summary>Réservation ciblée permettant d'envoyer immédiatement le message qui vient d'être créé.</summary>
+public interface IFileEmailCiblable : IFileEmailRepository
+{
+    Task<IReservationEmail?> ReserverAsync(long id, CancellationToken ct = default);
+}
+
 public interface IConfigurationSmtpRepository
 {
     Task<ConfigurationSmtp?> ObtenirAsync(long entrepriseId, CancellationToken ct = default);

@@ -9,7 +9,7 @@ namespace PressingManager.Infrastructure.Email;
 /// verrouillée dans une transaction ouverte jusqu'à l'appel de MarquerEnvoye, MarquerEchec ou Reporter.
 /// Sans appel (annulation, plantage), la transaction est annulée et l'e-mail reste en attente.
 /// </summary>
-public sealed class PostgresFileEmailRepository : IFileEmailRepository
+public sealed class PostgresFileEmailRepository : IFileEmailCiblable
 {
     private const string SqlReserver = @"
         SELECT id, entreprise_id, type_email, destinataire_email, destinataire_nom, donnees::text, tentatives
@@ -24,6 +24,12 @@ public sealed class PostgresFileEmailRepository : IFileEmailRepository
     public PostgresFileEmailRepository(NpgsqlDataSource source) => _source = source;
 
     public async Task<IReservationEmail?> ReserverProchainAsync(CancellationToken ct = default)
+        => await ReserverInterneAsync(null, ct);
+
+    public async Task<IReservationEmail?> ReserverAsync(long id, CancellationToken ct = default)
+        => await ReserverInterneAsync(id, ct);
+
+    private async Task<IReservationEmail?> ReserverInterneAsync(long? id, CancellationToken ct)
     {
         var conn = await _source.OpenConnectionAsync(ct);
         NpgsqlTransaction? tx = null;
@@ -36,7 +42,12 @@ public sealed class PostgresFileEmailRepository : IFileEmailRepository
                 await poste.ExecuteNonQueryAsync(ct);
 
             EmailSortant? email = null;
-            await using (var cmd = new NpgsqlCommand(SqlReserver, conn, tx))
+            var sql = id is null ? SqlReserver : SqlReserver.Replace(
+                "WHERE statut = 'EN_ATTENTE' AND prochaine_tentative <= now()",
+                "WHERE statut = 'EN_ATTENTE' AND prochaine_tentative <= now() AND id = @id", StringComparison.Ordinal);
+            await using (var cmd = new NpgsqlCommand(sql, conn, tx))
+            {
+                if (id is not null) cmd.Parameters.AddWithValue("id", id.Value);
             await using (var rd = await cmd.ExecuteReaderAsync(ct))
             {
                 if (await rd.ReadAsync(ct))
@@ -45,6 +56,7 @@ public sealed class PostgresFileEmailRepository : IFileEmailRepository
                         rd.GetInt64(0), rd.GetInt64(1), rd.GetString(2), rd.GetString(3),
                         rd.IsDBNull(4) ? null : rd.GetString(4), rd.GetString(5), Convert.ToInt32(rd.GetValue(6)));
                 }
+            }
             }
 
             if (email is null)
