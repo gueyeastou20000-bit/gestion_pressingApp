@@ -1,4 +1,4 @@
-﻿<#
+<#
     Pressing Manager : (ré)installe la base PostgreSQL « pressing » commune à toutes les branches.
 
     Usage, depuis la racine du dépôt :
@@ -109,11 +109,19 @@ try {
     $fin = & $psql -h $Hote -p $Port -U postgres -d $Base -w -tA -c "SELECT max(version) FROM schema_version;"
     Write-Host "Base « $Base » prête. Version du schéma : $fin"
 
-    if ($AvecDemo) {
-        Write-Host "Données de démonstration..."
-        Invoke-Psql $Base @("-1", "-f", (Join-Path $dossier "demo\donnees_demo.sql"))
-        Write-Host "Comptes : demo.proprio, demo.gerant, demo.recep, demo.atelier, demo.caisse, demo.admin — mot de passe Demo2026!" -ForegroundColor Green
-    }
+	if ($AvecDemo) {
+	    Write-Host "Donnees de demonstration..."
+	    $fichierDemo = Join-Path $dossier "demo\donnees_demo.sql"
+	    if (-not (Test-Path $fichierDemo)) { throw "Fichier demo introuvable : $fichierDemo" }
+	    Invoke-Psql $Base @("-1", "-f", $fichierDemo)
+
+	    $requeteComptesDemo = "SELECT count(*) FROM utilisateur WHERE nom_utilisateur IN ('demo.admin', 'demo.proprio', 'demo.gerant', 'demo.recep', 'demo.atelier', 'demo.caisse') AND actif;"
+	    $nbComptesDemo = [int](& $psql -h $Hote -p $Port -U postgres -d $Base -w -tA -c $requeteComptesDemo)
+	    if ($LASTEXITCODE -ne 0 -or $nbComptesDemo -ne 6) {
+	        throw "Les donnees demo ont ete chargees mais les six comptes attendus sont absents (trouves : $nbComptesDemo)."
+	    }
+	    Write-Host "Comptes demo installes : demo.admin, demo.proprio, demo.gerant, demo.recep, demo.atelier, demo.caisse. Mot de passe : Demo2026!" -ForegroundColor Green
+	}
 }
 finally {
     Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue
