@@ -58,7 +58,7 @@ public partial class App : Application
             NpgsqlException => "La base de données est injoignable. Vérifiez que PostgreSQL est démarré, puis réessayez.\n\n" + racine.Message,
             _ => "Une erreur inattendue est survenue :\n\n" + racine.Message
         };
-        MessageBox.Show(message + $"\n\nDétail enregistré dans :\n{FichierJournal}", "Pressing Manager",
+        MessageBox.Show(message + $"\n\nDétail enregistré dans :\n{FichierJournal}", "KING PRESSING",
             MessageBoxButton.OK, MessageBoxImage.Warning);
         e.Handled = true;
 

@@ -1,7 +1,7 @@
 <Window x:Class="PressingManager.App.Views.ConfigurationConnexionWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Pressing Manager - Première configuration"
+        Title="KING PRESSING - Première configuration"
         Width="940" Height="620"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="True"
@@ -51,7 +51,7 @@
                         <TextBlock Margin="0,26,0,0" FontSize="32" Foreground="{StaticResource Surface}" TextWrapping="Wrap">
                             <Run Text="Bienvenue dans" FontWeight="Light"/>
                             <LineBreak/>
-                            <Run Text="Pressing" FontWeight="Light"/><Run Text=" Manager" FontWeight="Bold"/>
+                            <Run Text="KING" FontWeight="Light"/><Run Text=" PRESSING" FontWeight="Bold"/>
                         </TextBlock>
 
                         <TextBlock Margin="0,14,0,0" FontSize="14" Foreground="{StaticResource WhiteSoftText}" TextWrapping="Wrap" LineHeight="22"

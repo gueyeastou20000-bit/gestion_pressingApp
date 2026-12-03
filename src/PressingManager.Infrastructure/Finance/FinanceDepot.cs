@@ -9,7 +9,11 @@ public sealed record SessionCaisseInfo(long Id, decimal FondInitial, DateTimeOff
 public sealed record SessionCaisseResume(long Id, string Statut, string Devise, decimal FondInitial,
     DateTimeOffset OuverteLe, DateTimeOffset? ClotureeLe, decimal SoldeTheorique, decimal? MontantCompte, decimal? Ecart);
 public sealed record PaiementResume(long Id, long CommandeId, string NumeroCommande, string Client, string Type,
-    decimal Montant, string Devise, string Moyen, DateTimeOffset DatePaiement, string NumeroRecu, string? Reference);
+    decimal Montant, string Devise, string Moyen, DateTimeOffset DatePaiement, string NumeroRecu, string? Reference)
+{
+    public string TypeLibelle => Type == "REMBOURSEMENT" ? "Remboursement" : "Encaissement";
+    public string ModeCaisseLibelle => Moyen == "Espèces" ? "Caisse (espèces)" : Moyen;
+}
 
 /// <summary>Encaissements, remboursements et mouvements de caisse sur le schéma partagé.</summary>
 public sealed class FinanceDepot : DepotBase
@@ -79,7 +83,7 @@ public sealed class FinanceDepot : DepotBase
             "p.montant, p.devise_code, mp.libelle, p.date_paiement, p.numero_recu, p.reference_externe " +
             "FROM paiement p JOIN commande c ON c.id=p.commande_id JOIN client cl ON cl.id=c.client_id " +
             "JOIN moyen_paiement mp ON mp.id=p.moyen_paiement_id " +
-            "WHERE (app_agence() IS NULL OR p.agence_id = app_agence()) ORDER BY p.date_paiement DESC LIMIT 100",
+            "WHERE (app_agence() IS NULL OR p.agence_id = app_agence()) ORDER BY p.date_paiement DESC LIMIT 500",
             r => new PaiementResume(r.GetInt64(0), r.GetInt64(1), r.GetString(2), r.GetString(3), r.GetString(4),
                 r.GetDecimal(5), r.GetString(6), r.GetString(7), r.GetFieldValue<DateTimeOffset>(8), r.GetString(9), Texte(r, "reference_externe")), ct);
 

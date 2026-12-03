@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:PressingManager.App.ViewModels"
         xmlns:views="clr-namespace:PressingManager.App.Views"
-        Title="Pressing Manager"
-        Icon="pack://application:,,,/PressingManager.App;component/Assets/Brand/K_manager_pressing.ico"
+        Title="KING PRESSING"
+        Icon="pack://application:,,,/PressingManager.App;component/Assets/Brand/KING_LOGO_2.ico"
         Width="1320" Height="800" MinWidth="1200" MinHeight="700"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource Fond}" FontFamily="Segoe UI">
@@ -67,6 +67,7 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="ItemContainerStyle">
                 <Setter.Value>
                     <Style TargetType="ListBoxItem">
@@ -78,7 +79,7 @@
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="ListBoxItem">
-                                    <Border x:Name="Bd" CornerRadius="10" Padding="8,10" Background="{StaticResource TransparentBrush}">
+                                    <Border x:Name="Bd" CornerRadius="10" Padding="6,10" Background="{StaticResource TransparentBrush}">
                                         <ContentPresenter VerticalAlignment="Center"/>
                                     </Border>
                                     <ControlTemplate.Triggers>
@@ -162,14 +163,9 @@
                 <!-- Logo -->
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding MenuReplie, Converter={StaticResource InverseVisibleSi}}">
-                        <Border Width="40" Height="40" CornerRadius="13" Background="{StaticResource Navy}" BorderBrush="{StaticResource Orange}" BorderThickness="1.5" Padding="4">
-                            <Image Source="pack://application:,,,/PressingManager.App;component/Assets/Brand/K_manager_pressing.ico" Stretch="Uniform"/>
-                        </Border>
-                        <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" FontSize="17" Foreground="{StaticResource Surface}">
-                            <Run Text="Pressing" FontWeight="Light"/><Run Text=" Manager" FontWeight="Bold"/>
-                        </TextBlock>
-                    </StackPanel>
+                    <Image Width="400" Height="60" HorizontalAlignment="Left" VerticalAlignment="Center"
+                           Source="pack://application:,,,/PressingManager.App;component/Assets/Brand/KING.png"
+                           Stretch="Uniform" Visibility="{Binding MenuReplie, Converter={StaticResource InverseVisibleSi}}"/>
                     <Button Grid.Column="1" Width="36" Height="36" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                             Background="{StaticResource TransparentBrush}" BorderThickness="0" Foreground="{StaticResource Surface}"
                             Command="{Binding BasculerMenuCommand}" ToolTip="Réduire ou développer le menu">
@@ -190,11 +186,11 @@
 
                 <!-- Navigation -->
                 <ScrollViewer Grid.Row="1" Margin="0,20,0,12" VerticalScrollBarVisibility="Hidden">
-                    <ListBox Style="{StaticResource NavList}"
+                    <ListBox Style="{StaticResource NavList}" HorizontalContentAlignment="Stretch"
                              ItemsSource="{Binding NavItems}" SelectedItem="{Binding SelectedNav, Mode=TwoWay}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <Grid Height="24" ToolTip="{Binding Label}">
+                                    <Grid Height="24" HorizontalAlignment="Stretch" ToolTip="{Binding Label}">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <Path Data="{Binding Icon}" Width="18" Height="18" Stretch="Uniform" Fill="Transparent"
                                           Stroke="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Foreground}"
@@ -202,7 +198,7 @@
                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     <TextBlock Grid.Column="1" Text="{Binding Label}"
                                                Foreground="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Foreground}"
-                                               FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                               FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Style.Triggers>

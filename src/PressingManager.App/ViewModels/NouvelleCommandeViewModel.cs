@@ -74,7 +74,7 @@ public class NouvelleCommandeViewModel : PageViewModel
             Supplements.Clear();
             foreach (var s in await SessionApp.Catalogue.SupplementsAsync()) Supplements.Add(new SupplementACocher(s));
             if (_grille.Count == 0)
-                AfficherErreur("Aucun prix n'est défini pour cette agence : renseignez d'abord les prix dans « Catalogue et prix ».");
+                AfficherErreur("Aucun prix n'est défini pour cette agence : renseignez d'abord les prix dans « Catalogue ».");
 
             if (_clientInitial is { } id && await SessionApp.Clients.ObtenirAsync(id) is { } fiche)
             {

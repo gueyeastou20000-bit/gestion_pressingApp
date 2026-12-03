@@ -24,7 +24,7 @@ public sealed class AtelierFinanceViewModel : PageViewModel
     private string _recherchePaiement = "";
     private string _filtreMoyen = "Tous les modes";
     private string _filtreStatutPaiement = "Tous les statuts";
-    private string _filtrePeriode = "90 derniers jours";
+    private string _filtrePeriode = "Toutes les dates";
     private CommandeResume? _commande;
     private MoyenPaiement? _moyen;
     private PaiementResume? _paiement;
@@ -67,7 +67,7 @@ public sealed class AtelierFinanceViewModel : PageViewModel
     public string TitrePage => OngletInitial switch { 1 => "Paiements", 2 => "Caisse", _ => "Production" };
     public string SousTitre => OngletInitial switch
     {
-        1 => "Suivez les encaissements, références et remboursements de l’agence.",
+        1 => "Suivez les encaissements, références et remboursements. Un paiement en espèces est rattaché à la caisse ouverte.",
         2 => "Ouvrez la caisse, tracez les mouvements et clôturez avec un écart vérifiable.",
         _ => "Pilotez les commandes à chaque étape jusqu’à leur mise à disposition."
     };
@@ -112,6 +112,7 @@ public sealed class AtelierFinanceViewModel : PageViewModel
     public string PaiementSelectionneTexte => Paiement is null ? "Sélectionnez une transaction pour consulter son reçu et son remboursement." :
         $"Reçu {Paiement.NumeroRecu} · {Paiement.NumeroCommande} · {Paiement.Montant:N0} {Paiement.Devise}" +
         (string.IsNullOrWhiteSpace(Paiement.Reference) ? "" : $" · Réf. {Paiement.Reference}");
+    public string PaiementsTotalTexte => $"Historique des paiements ({PaiementsAffiches.Count})";
     public CommandeResume? Commande
     {
         get => _commande;
@@ -182,6 +183,11 @@ public sealed class AtelierFinanceViewModel : PageViewModel
             ModesFiltres.Clear();
             ModesFiltres.Add("Tous les modes");
             Paiements.Clear();
+            if (!string.Equals(FiltreMoyen, "Tous les modes", StringComparison.Ordinal) || !ModesFiltres.Contains(FiltreMoyen))
+            {
+                _filtreMoyen = "Tous les modes";
+                OnPropertyChanged(nameof(FiltreMoyen));
+            }
             var paiementAccessible = SessionApp.A(Permissions.PaiementEnregistrer) || SessionApp.A(Permissions.PaiementAnnuler) || SessionApp.A(Permissions.RemboursementEffectuer);
             if (SessionApp.A(Permissions.PaiementEnregistrer))
                 foreach (var moyen in await SessionApp.Finance.MoyensPaiementAsync())
@@ -234,6 +240,7 @@ public sealed class AtelierFinanceViewModel : PageViewModel
                 (p.Reference?.Contains(recherche, StringComparison.CurrentCultureIgnoreCase) ?? false)));
         PaiementsAffiches.Clear();
         foreach (var paiement in resultats) PaiementsAffiches.Add(paiement);
+        OnPropertyChanged(nameof(PaiementsTotalTexte));
     }
 
     private async Task EncaisserAsync()

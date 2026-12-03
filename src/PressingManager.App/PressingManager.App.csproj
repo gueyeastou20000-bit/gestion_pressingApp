@@ -6,12 +6,14 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <ApplicationIcon>..\asset\K_manager_pressing.ico</ApplicationIcon>
+    <ApplicationIcon>..\asset\KING_LOGO_2.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
     <Content Include="Assets\Icons\interface.svg" CopyToOutputDirectory="PreserveNewest" />
-    <Resource Include="..\asset\K_manager_pressing.ico" Link="Assets\Brand\K_manager_pressing.ico" />
+    <Resource Include="..\asset\KING_LOGO.ico" Link="Assets\Brand\KING_LOGO.ico" />
+    <Resource Include="..\asset\KING_LOGO_2.ico" Link="Assets\Brand\KING_LOGO_2.ico" />
+	<Resource Include="..\asset\KING.png" Link="Assets\Brand\KING.png" />
     <ProjectReference Include="..\PressingManager.Core\PressingManager.Core.csproj" />
     <ProjectReference Include="..\PressingManager.Infrastructure\PressingManager.Infrastructure.csproj" />
   </ItemGroup>

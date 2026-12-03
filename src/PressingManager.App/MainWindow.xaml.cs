@@ -12,7 +12,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Title = $"Pressing Manager - {SessionApp.NomComplet} - {SessionApp.AgenceLibelle}";
+        Title = $"KING PRESSING - {SessionApp.NomComplet} - {SessionApp.AgenceLibelle}";
         _vm = new MainViewModel();
         DataContext = _vm;
         Closed += async (_, _) => await _vm.ArreterAsync();

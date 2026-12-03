@@ -54,7 +54,7 @@ public partial class LoginWindow : Window
                 if (agences.Count == 0 && !proprietaire)
                 {
                     MessageBox.Show("Vous n'êtes affecté à aucune agence. Adressez-vous à votre responsable.",
-                        "Pressing Manager", MessageBoxButton.OK, MessageBoxImage.Information);
+                        "KING PRESSING", MessageBoxButton.OK, MessageBoxImage.Information);
                     SessionApp.Fermer();
                     return;
                 }
@@ -90,12 +90,12 @@ public partial class LoginWindow : Window
         catch (OperationRefuseeException e)
         {
             SessionApp.Fermer();
-            MessageBox.Show(e.Message, "Pressing Manager", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(e.Message, "KING PRESSING", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch (Exception e)
         {
             SessionApp.Fermer();
-            MessageBox.Show("Connexion impossible : " + e.Message, "Pressing Manager", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("Connexion impossible : " + e.Message, "KING PRESSING", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 

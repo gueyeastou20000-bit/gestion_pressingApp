@@ -110,7 +110,7 @@ public class MainViewModel : ViewModelBase
         if (SessionApp.A(Permissions.CommandeCreer) && SessionApp.AgenceTravail is not null) items.Add(new("nouvelle", "Nouvelle commande"));
         if (SessionApp.A(Permissions.CommandeConsulter)) items.Add(new("commandes", "Commandes"));
         if (SessionApp.A(Permissions.CommandeConsulter)) items.Add(new("nonreclames", "Articles non réclamés"));
-        if (SessionApp.A(Permissions.CatalogueConsulter)) items.Add(new("catalogue", "Catalogue et prix"));
+        if (SessionApp.A(Permissions.CatalogueConsulter)) items.Add(new("catalogue", "Catalogue"));
 
         if (SessionApp.A(Permissions.LivraisonDemander) || SessionApp.A(Permissions.LivraisonAffecter) ||
             SessionApp.A(Permissions.LivraisonExecuter) || SessionApp.A(Permissions.ZoneLivraisonGerer))
@@ -216,7 +216,7 @@ public class MainViewModel : ViewModelBase
         var proprietaire = await SessionApp.EstProprietaireAsync();
         if (agences.Count <= 1 && !proprietaire)
         {
-            MessageBox.Show("Vous n'êtes affecté qu'à une seule agence.", "Pressing Manager");
+            MessageBox.Show("Vous n'êtes affecté qu'à une seule agence.", "KING PRESSING");
             return;
         }
         var choix = new Views.ChoixAgenceWindow(agences, proprietaire) { Owner = Application.Current.MainWindow };

@@ -23,7 +23,7 @@
         </Grid.RowDefinitions>
 
         <StackPanel Margin="0,0,0,16">
-            <TextBlock Text="Catalogue et prix" Style="{StaticResource TitrePage}"/>
+            <TextBlock Text="Catalogue" Style="{StaticResource TitrePage}"/>
             <TextBlock Style="{StaticResource SousTitrePage}">
                 <Run Text="Prix en vigueur pour :"/> <Run Text="{Binding Agence, Mode=OneWay}" FontWeight="SemiBold"/>
                 <Run Text=" · Un changement de prix ne modifie jamais les commandes déjà enregistrées."/>

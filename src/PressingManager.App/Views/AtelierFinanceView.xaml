@@ -78,7 +78,7 @@
             <TabItem Header="Paiements" Visibility="{Binding PaiementsVisible, Converter={StaticResource VisibleSiVrai}}">
                 <Grid Margin="0,18,0,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="20"/><ColumnDefinition Width="0.8*"/></Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                     <WrapPanel Grid.ColumnSpan="3" Margin="0,0,0,14">
                         <TextBox Style="{StaticResource Champ}" Width="230" Margin="0,0,10,8" ToolTip="Reçu, commande, client ou référence" Text="{Binding RecherchePaiement, UpdateSourceTrigger=PropertyChanged}"/>
                         <ComboBox Style="{StaticResource Liste}" Width="170" Margin="0,0,10,8" ItemsSource="{Binding ModesFiltres}" SelectedItem="{Binding FiltreMoyen}"/>
@@ -95,18 +95,20 @@
                         </ComboBox>
                         <Button Content="Actualiser" Command="{Binding ActualiserCommand}" Style="{StaticResource BoutonSecondaire}" Margin="0,0,0,8"/>
                     </WrapPanel>
-                    <DataGrid Grid.Row="1" Style="{StaticResource Tableau}" ItemsSource="{Binding PaiementsAffiches}" SelectedItem="{Binding Paiement}">
+                    <TextBlock Grid.Row="1" Text="{Binding PaiementsTotalTexte}" Style="{StaticResource TitreSection}" Margin="0,2,0,10"/>
+                    <DataGrid Grid.Row="2" Style="{StaticResource Tableau}" MinHeight="280" ItemsSource="{Binding PaiementsAffiches}" SelectedItem="{Binding Paiement}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Reçu" Binding="{Binding NumeroRecu}" Width="135"/>
                             <DataGridTextColumn Header="Commande" Binding="{Binding NumeroCommande}" Width="135"/>
                             <DataGridTextColumn Header="Client" Binding="{Binding Client}" Width="*"/>
-                            <DataGridTextColumn Header="Opération" Binding="{Binding Type}" Width="125"/>
+                            <DataGridTextColumn Header="Mode / caisse" Binding="{Binding ModeCaisseLibelle}" Width="135"/>
+                            <DataGridTextColumn Header="Opération" Binding="{Binding TypeLibelle}" Width="125"/>
                             <DataGridTextColumn Header="Montant" Binding="{Binding Montant, StringFormat={}{0:N0}}" Width="115"/>
                             <DataGridTextColumn Header="Référence" Binding="{Binding Reference}" Width="150"/>
                             <DataGridTextColumn Header="Date / heure" Binding="{Binding DatePaiement, StringFormat={}{0:dd/MM HH:mm}}" Width="125"/>
                         </DataGrid.Columns>
                     </DataGrid>
-                    <StackPanel Grid.Column="2">
+                    <StackPanel Grid.Column="2" Grid.RowSpan="3">
                         <Border Style="{StaticResource Carte}" Margin="0,0,0,14">
                             <StackPanel>
                                 <TextBlock Text="Enregistrer un paiement" Style="{StaticResource TitreSection}"/>
