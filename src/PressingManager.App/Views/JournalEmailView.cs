@@ -147,7 +147,10 @@ public sealed class JournalEmailView : UserControl
     private void ActualiserEtat(JournalEmailLigne? ligne)
     {
         _renvoyer.IsEnabled = ligne?.Statut == "ECHEC" && _vm?.PeutRenvoyer == true;
-        _etat.Text = ligne is null
+        var dernierEchec = ligne is null ? _vm?.Emails.FirstOrDefault(e => e.Statut == "ECHEC") : null;
+        _etat.Text = ligne is null && dernierEchec is not null
+            ? $"ALERTE — l’e-mail #{dernierEchec.Id} vers {dernierEchec.DestinataireEmail} n’a pas été envoyé : {dernierEchec.DerniereErreur ?? "erreur SMTP inconnue"}. Sélectionnez-le pour le renvoyer."
+            : ligne is null
             ? "Sélectionnez un message pour voir son état. Un message EN_ATTENTE est traité par PressingManager.EmailService."
             : ligne.Statut switch
             {

@@ -120,3 +120,16 @@
 **Correction** : ajout de la migration `017_correctif_commande_creer_postgresql17.sql`. Elle remplace la fonction avec des alias explicites (`ag`, `ent`, `pre`) et doit être appliquée avant de rejouer le chargement démo.
 
 **Fichiers ajoutés** : `database/migrations/017_correctif_commande_creer_postgresql17.sql`. Aucun commit ni push n’a été effectué.
+
+
+## 2026-12-05 — Diagnostic et correction du worker e-mail
+
+**Constat** : aucun processus `PressingManager.EmailService` n’était démarré après trois minutes. Le bouton de l’application lançait le worker sans lui transmettre `PRESSING_CONNECTION` ni `PRESSING_CLE_SECRETS`. Le worker quittait donc immédiatement avant de lire `email_sortant`, même si la configuration SMTP était enregistrée en base.
+
+**Correction** : le bouton de lancement transmet maintenant au processus la chaîne de connexion déjà configurée localement, la clé de chiffrement des secrets e-mail et l’entreprise de la session courante. Le journal e-mail affiche aussi automatiquement une alerte lorsqu’une ligne `ECHEC` existe, avec le destinataire et la dernière erreur SMTP.
+
+**Fichiers modifiés** : `src/PressingManager.App/ViewModels/JournalEmailViewModel.cs` et `src/PressingManager.App/Views/JournalEmailView.cs`.
+
+**Sécurité** : aucune chaîne de connexion, clé e-mail ou mot de passe réel n’est écrit dans le dépôt ; les valeurs sont transmises uniquement au processus enfant en mémoire.
+
+**Validation à effectuer** : reconstruire l’application, ouvrir « Journal des e-mails », cliquer sur « Lancer EmailService », puis actualiser. Une ligne doit passer de `EN_ATTENTE` à `ENVOYE` ou `ECHEC`. En cas d’échec, le détail apparaît dans la colonne « Erreur » et dans le bandeau d’alerte. Aucun commit ni push n’a été effectué.

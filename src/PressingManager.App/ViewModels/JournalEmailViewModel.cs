@@ -71,6 +71,9 @@ public sealed class JournalEmailViewModel : PageViewModel
     {
         await ExecuterAsync(async () =>
         {
+            if (SessionApp.Contexte is null)
+                throw new InvalidOperationException("Aucune session utilisateur n'est ouverte.");
+
             var exePath = TrouverExecutableEmailService();
             if (exePath is null)
             {
@@ -78,16 +81,22 @@ public sealed class JournalEmailViewModel : PageViewModel
                     "PressingManager.EmailService.exe introuvable. Compilez la solution ou lancez PressingManager.EmailService manuellement.");
             }
 
-            Process.Start(new ProcessStartInfo
+            var demarrage = new ProcessStartInfo
             {
                 FileName = exePath,
                 WorkingDirectory = Path.GetDirectoryName(exePath)!,
-                UseShellExecute = true
-            });
+                UseShellExecute = false,
+                CreateNoWindow = false
+            };
+            demarrage.Environment[PressingManager.Infrastructure.Data.BaseDeDonnees.VariableConnexion] =
+                PressingManager.Infrastructure.Data.BaseDeDonnees.ChaineConnexion();
+            demarrage.Environment["PRESSING_CLE_SECRETS"] = SessionApp.CleEmailBase64;
+            demarrage.Environment["PRESSING_ENTREPRISE"] = SessionApp.Contexte.EntrepriseId?.ToString() ?? "1";
+            Process.Start(demarrage);
 
             await Task.Delay(1200);
             await ChargerAsync();
-        }, "Service d’envoi d’e-mails lancé. Actualisez si le traitement SMTP est en cours.");
+        }, "Service d’envoi d’e-mails lancé avec la connexion de cette installation. Actualisez pour voir le résultat SMTP.");
     }
 
     private Task RenvoyerSelectionAsync()
