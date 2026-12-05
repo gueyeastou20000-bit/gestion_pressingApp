@@ -13,6 +13,8 @@ public sealed class ServiceLivraisons
     public Task<IReadOnlyList<CommandeLivrable>> CommandesLivrablesAsync(CancellationToken ct = default) => _repo.CommandesLivrablesAsync(ct);
     public Task<IReadOnlyList<ZoneChoix>> ZonesAsync(CancellationToken ct = default) => _repo.ZonesAsync(ct);
     public Task<IReadOnlyList<LivreurChoix>> LivreursAsync(CancellationToken ct = default) => _repo.LivreursAsync(ct);
+    public Task<IReadOnlyList<LivraisonTournee>> TourneeDuJourAsync(CancellationToken ct = default) => _repo.TourneeDuJourAsync(ct);
+    public Task<IReadOnlyList<LivraisonHistorique>> HistoriqueLivreurAsync(CancellationToken ct = default) => _repo.HistoriqueLivreurAsync(ct);
 
     public Task<long> DemanderAsync(long commandeId, long zoneId, string? adresse, CancellationToken ct = default)
     {

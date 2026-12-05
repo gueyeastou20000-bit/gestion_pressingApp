@@ -209,8 +209,9 @@ public sealed class ConstructeurMessages
 
         if (qr is not null)
         {
-            if (!LivraisonQr.TryAnalyser(qr, out _, out _))
+            if (!LivraisonQr.TryAnalyser(qr, out var livraisonId, out _))
                 throw new InvalidOperationException("Le contenu du QR de livraison est invalide.");
+            c.Detail("Identifiant de livraison", livraisonId.ToString(Fr));
             images.Add(new ImageInline(ContentIdQr, "image/png", _qr.GenererPng(qr.Trim())));
             c.Paragraphe("À la remise de vos vêtements, présentez ce QR code au livreur :");
             c.Image(ContentIdQr, "QR code de confirmation de livraison");

@@ -17,24 +17,31 @@
         </StackPanel>
 
         <Grid Grid.Row="1">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Visible"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding EstLivreur}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-
             <Grid Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Livraisons" Style="{StaticResource TitrePage}"/>
-                    <TextBlock Text="Demandez, affectez et confirmez les livraisons de l'agence." Style="{StaticResource SousTitrePage}"/>
+                    <TextBlock Text="Demandez, affectez et suivez les livraisons de l'agence." Style="{StaticResource SousTitrePage}"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <Button x:Name="DemanderButton" Style="{StaticResource BoutonPrincipal}" Content="+ Nouvelle livraison"
                             Click="Demander_Click" Margin="0,0,8,0"/>
-                    <Button Style="{StaticResource BoutonSecondaire}" Content="Actualiser"
-                            Command="{Binding ActualiserCommand}"/>
+                    <Button Style="{StaticResource BoutonSecondaire}" Content="Actualiser" Command="{Binding ActualiserCommand}"/>
                 </StackPanel>
             </Grid>
-
             <Border Grid.Row="1" Style="{StaticResource Carte}">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -43,41 +50,29 @@
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="200"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <ComboBox x:Name="FiltreStatut" Grid.Column="0" Style="{StaticResource Liste}"
-                                  SelectionChanged="FiltreStatut_SelectionChanged">
-                            <ComboBoxItem Content="Toutes" Tag="{x:Null}" IsSelected="True"/>
-                            <ComboBoxItem Content="À assigner" Tag="DEMANDEE"/>
-                            <ComboBoxItem Content="En cours" Tag="ASSIGNEE"/>
-                            <ComboBoxItem Content="Livrées" Tag="LIVREE"/>
-                            <ComboBoxItem Content="Non livrées" Tag="NON_LIVREE"/>
-                        </ComboBox>
-                    </Grid>
-
-                    <TextBlock Grid.Row="1" Style="{StaticResource Etiquette}" Margin="0,8,0,8">
-                        <Run Text="Frais et informations de livraison — la base contrôle les droits et les statuts."/>
-                    </TextBlock>
-
-                    <DataGrid Grid.Row="2" x:Name="Grille" Style="{StaticResource Tableau}"
-                              ItemsSource="{Binding Livraisons}" SelectionMode="Single">
+                    <ComboBox x:Name="FiltreStatut" Width="200" HorizontalAlignment="Left" Style="{StaticResource Liste}"
+                              SelectionChanged="FiltreStatut_SelectionChanged">
+                        <ComboBoxItem Content="Toutes" Tag="{x:Null}" IsSelected="True"/>
+                        <ComboBoxItem Content="À assigner" Tag="DEMANDEE"/>
+                        <ComboBoxItem Content="En cours" Tag="ASSIGNEE"/>
+                        <ComboBoxItem Content="Livrées" Tag="LIVREE"/>
+                        <ComboBoxItem Content="Non livrées" Tag="NON_LIVREE"/>
+                    </ComboBox>
+                    <TextBlock Grid.Row="1" Style="{StaticResource Etiquette}" Margin="0,8,0,8"
+                               Text="Les frais sont figés à la demande ; les droits et statuts sont contrôlés par la base."/>
+                    <DataGrid Grid.Row="2" x:Name="Grille" Style="{StaticResource Tableau}" ItemsSource="{Binding Livraisons}" SelectionMode="Single">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="N°" Binding="{Binding Id, Mode=OneWay}" Width="60"/>
-                            <DataGridTextColumn Header="Commande" Binding="{Binding NumeroCommande, Mode=OneWay}" Width="150"/>
-                            <DataGridTextColumn Header="Client" Binding="{Binding Client, Mode=OneWay}" Width="*"/>
-                            <DataGridTextColumn Header="Zone" Binding="{Binding Zone, Mode=OneWay}" Width="130"/>
-                            <DataGridTextColumn Header="Adresse" Binding="{Binding Adresse, Mode=OneWay}" Width="*"/>
-                            <DataGridTextColumn Header="Livreur" Binding="{Binding Livreur, Mode=OneWay}" Width="130"/>
-                            <DataGridTextColumn Header="Statut" Binding="{Binding Statut, Mode=OneWay}" Width="110"/>
-                            <DataGridTextColumn Header="Frais" Binding="{Binding Prix, Mode=OneWay, StringFormat={}{0:N0}}" Width="90"/>
-                            <DataGridTextColumn Header="Réceptionnaire" Binding="{Binding NomReceptionnaire, Mode=OneWay}" Width="130"/>
+                            <DataGridTextColumn Header="N°" Binding="{Binding Id}" Width="60"/>
+                            <DataGridTextColumn Header="Commande" Binding="{Binding NumeroCommande}" Width="150"/>
+                            <DataGridTextColumn Header="Client" Binding="{Binding Client}" Width="*"/>
+                            <DataGridTextColumn Header="Zone" Binding="{Binding Zone}" Width="130"/>
+                            <DataGridTextColumn Header="Adresse" Binding="{Binding Adresse}" Width="*"/>
+                            <DataGridTextColumn Header="Livreur" Binding="{Binding Livreur}" Width="130"/>
+                            <DataGridTextColumn Header="Statut" Binding="{Binding Statut}" Width="110"/>
+                            <DataGridTextColumn Header="Frais" Binding="{Binding Prix, StringFormat={}{0:N0}}" Width="90"/>
+                            <DataGridTextColumn Header="Réceptionnaire" Binding="{Binding NomReceptionnaire}" Width="130"/>
                         </DataGrid.Columns>
                     </DataGrid>
-
                     <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,12,0,0">
                         <Button x:Name="AffecterButton" Style="{StaticResource BoutonSecondaire}" Content="Affecter un livreur…"
                                 Click="Affecter_Click" Margin="0,0,8,0"/>
@@ -87,6 +82,61 @@
                                 Click="Annuler_Click"/>
                     </StackPanel>
                 </Grid>
+            </Border>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding EstLivreur}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Ma tournée" Style="{StaticResource TitrePage}"/>
+                    <TextBlock Text="Uniquement vos livraisons du jour et votre historique." Style="{StaticResource SousTitrePage}"/>
+                </StackPanel>
+                <Button HorizontalAlignment="Right" Style="{StaticResource BoutonSecondaire}" Content="Actualiser"
+                        Command="{Binding ActualiserTourneeCommand}"/>
+            </Grid>
+            <Border Grid.Row="1" Style="{StaticResource Carte}">
+                <DataGrid x:Name="TourneeGrille" Style="{StaticResource Tableau}" ItemsSource="{Binding Tournee}" SelectionMode="Single">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Commande" Binding="{Binding NumeroCommande}" Width="145"/>
+                        <DataGridTextColumn Header="Client" Binding="{Binding Client}" Width="*"/>
+                        <DataGridTextColumn Header="Adresse" Binding="{Binding Adresse}" Width="*"/>
+                        <DataGridTextColumn Header="Contact" Binding="{Binding TelephoneContact}" Width="130"/>
+                        <DataGridTextColumn Header="Créneau" Binding="{Binding Creneau}" Width="120"/>
+                        <DataGridTextColumn Header="Statut" Binding="{Binding LibelleStatut}" Width="110"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+            <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,12,0,12">
+                <Button Style="{StaticResource BoutonPrincipal}" Content="Scanner / coller le QR" Click="ScannerQr_Click" Margin="0,0,8,0"/>
+                <Button Style="{StaticResource BoutonSecondaire}" Content="Saisir le code" Click="ConfirmerTournee_Click"/>
+            </StackPanel>
+            <Border Grid.Row="3" Style="{StaticResource Carte}">
+                <DataGrid Style="{StaticResource Tableau}" ItemsSource="{Binding Historique}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Date" Binding="{Binding DateHeure, StringFormat=dd/MM/yyyy HH:mm}" Width="145"/>
+                        <DataGridTextColumn Header="Commande" Binding="{Binding NumeroCommande}" Width="145"/>
+                        <DataGridTextColumn Header="Client" Binding="{Binding Client}" Width="*"/>
+                        <DataGridTextColumn Header="Événement" Binding="{Binding Evenement}" Width="130"/>
+                        <DataGridTextColumn Header="Statut" Binding="{Binding NouveauStatut}" Width="120"/>
+                        <DataGridTextColumn Header="Commentaire" Binding="{Binding Commentaire}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
             </Border>
         </Grid>
     </Grid>

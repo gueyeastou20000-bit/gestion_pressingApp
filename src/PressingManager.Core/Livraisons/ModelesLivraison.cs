@@ -43,12 +43,26 @@ public sealed record LivreurChoix(long Id, string Nom, string Email)
 public sealed record ResultatConfirmation(string Code, bool Succes, string Message, bool SoldeAutorisable);
 public sealed record ResultatAssignation(string? CodeAAgence, string Message);
 
+public sealed record LivraisonTournee(
+    long LivraisonId, string NumeroCommande, string Client, string Adresse,
+    string? Quartier, string? PointRepere, string? TelephoneContact, string? Indications,
+    string? Creneau, string Statut, decimal SoldeRestant)
+{
+    public string LibelleStatut => StatutsLivraison.Libelle(Statut);
+}
+
+public sealed record LivraisonHistorique(
+    long LivraisonId, string NumeroCommande, string Client, string Evenement,
+    string? AncienStatut, string NouveauStatut, string? Commentaire, DateTimeOffset DateHeure);
+
 public interface ILivraisonRepository
 {
     Task<IReadOnlyList<LivraisonLigne>> ListerAsync(string? statut, CancellationToken ct = default);
     Task<IReadOnlyList<CommandeLivrable>> CommandesLivrablesAsync(CancellationToken ct = default);
     Task<IReadOnlyList<ZoneChoix>> ZonesAsync(CancellationToken ct = default);
     Task<IReadOnlyList<LivreurChoix>> LivreursAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<LivraisonTournee>> TourneeDuJourAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<LivraisonHistorique>> HistoriqueLivreurAsync(CancellationToken ct = default);
     Task<long> DemanderAsync(long commandeId, long zoneId, string adresse, CancellationToken ct = default);
     Task<string?> AssignerAsync(long livraisonId, long livreurId, CancellationToken ct = default);
     Task<string> ConfirmerAsync(long livraisonId, string? code, byte[]? signature, string receptionnaire,
