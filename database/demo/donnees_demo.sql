@@ -1,6 +1,7 @@
-﻿-- =====================================================================
+-- =====================================================================
 -- DONNÉES DE DÉMONSTRATION — base de DÉVELOPPEMENT uniquement.
--- Crée une entreprise fictive avec 2 agences, 6 comptes, des prix, des clients et des commandes
+-- Crée une entreprise fictive avec 2 agences, 7 comptes, des zones/tarifs de livraison,
+-- des prix, des clients et des commandes
 -- dans tous les états, pour pouvoir tester l'interface tout de suite.
 --
 --   psql -U postgres -d pressing -1 -f database/demo/donnees_demo.sql
@@ -35,11 +36,38 @@ SELECT set_config('app.utilisateur_id', (SELECT id::text FROM utilisateur WHERE 
 SELECT set_config('demo.ag1', agence_enregistrer(NULL, 'AG01', 'Akwa', 'Boulevard de la Liberté, Akwa', '+237 699 00 00 01')::text, true);
 SELECT set_config('demo.ag2', agence_enregistrer(NULL, 'AG02', 'Bonamoussadi', 'Carrefour Bonamoussadi', '+237 699 00 00 02')::text, true);
 
+-- Zones et tarifs de livraison de démonstration (XAF), nécessaires au parcours livraison.
+INSERT INTO zone_livraison (entreprise_id, agence_id, nom, description, actif)
+VALUES
+    (current_setting('demo.ent')::bigint, current_setting('demo.ag1')::bigint, 'Akwa et centre-ville', 'Zone de test autour de l’agence Akwa', true),
+    (current_setting('demo.ent')::bigint, current_setting('demo.ag1')::bigint, 'Bonapriso et Deido', 'Zone de test sud et littoral', true)
+ON CONFLICT (entreprise_id, nom) DO UPDATE
+    SET agence_id = EXCLUDED.agence_id, description = EXCLUDED.description, actif = true;
+
+INSERT INTO tarif_livraison (entreprise_id, zone_id, prix, devise_code, date_debut, seuil_gratuite)
+SELECT current_setting('demo.ent')::bigint, z.id,
+       CASE z.nom WHEN 'Akwa et centre-ville' THEN 1000 ELSE 1500 END,
+       'XAF', CURRENT_DATE, NULL
+  FROM zone_livraison z
+ WHERE z.entreprise_id = current_setting('demo.ent')::bigint
+   AND z.nom IN ('Akwa et centre-ville', 'Bonapriso et Deido')
+   AND NOT EXISTS (
+       SELECT 1 FROM tarif_livraison t
+        WHERE t.zone_id = z.id AND t.devise_code = 'XAF'
+          AND t.date_debut <= CURRENT_DATE AND (t.date_fin IS NULL OR t.date_fin >= CURRENT_DATE)
+   );
+
 -- Employés (mot de passe définitif : pas de changement obligatoire à la première connexion)
 SELECT employe_creer('demo.gerant',  'PBKDF2-SHA256$210000$QV3aizlYMeCtQMws/HHapg==$f6LJRnwcOgPTyz1kK/atRKpjNlNjkb9cinW9PVu44Dk=',  'Essomba', 'Paul',   NULL, NULL, current_setting('demo.ag1')::bigint, role_systeme('GERANT'));
 SELECT employe_creer('demo.recep',   'PBKDF2-SHA256$210000$kjLgtTTvatKEtOWk+0Rmrw==$x0CNzV+GQchVDxWwk4RAGafhCvz/0kGwCyk5LjJj7h8=',   'Fotso',   'Aline',  NULL, NULL, current_setting('demo.ag1')::bigint, role_systeme('RECEPTIONNISTE'));
 SELECT employe_creer('demo.atelier', 'PBKDF2-SHA256$210000$6mpDaOdj4x5mSPf64xGnCQ==$McNh2JUY9LfoCO2Sh7Od7EMIXWt//YkFmzB5FI/UDRk=', 'Manga',   'Eric',   NULL, NULL, current_setting('demo.ag1')::bigint, role_systeme('AGENT_PRODUCTION'));
 SELECT employe_creer('demo.caisse',  'PBKDF2-SHA256$210000$ovkYq4zzsmhJYsPj3UMHTw==$40QJ+sj9lmrFhDyhXJFV7gG+FHV5qbHm9p9z5Q2RKJg=',  'Tchoua',  'Brice',  NULL, NULL, current_setting('demo.ag1')::bigint, role_systeme('CAISSIER'));
+SELECT set_config('demo.livreur_user', employe_creer('demo.livreur', 'PBKDF2-SHA256$210000$QV3aizlYMeCtQMws/HHapg==$f6LJRnwcOgPTyz1kK/atRKpjNlNjkb9cinW9PVu44Dk=', 'Moussa', 'David', 'livreur.demo@example.cm', '+237 690 00 00 05', current_setting('demo.ag1')::bigint, role_systeme('LIVREUR'))::text, true);
+INSERT INTO livreur (entreprise_id, nom, email, telephone, moyen_transport, utilisateur_id)
+VALUES (current_setting('demo.ent')::bigint, 'Moussa David', 'livreur.demo@example.cm', '+237 690 00 00 05', 'MOTO', current_setting('demo.livreur_user')::bigint);
+INSERT INTO livreur_agence (livreur_id, agence_id)
+SELECT id, current_setting('demo.ag1')::bigint FROM livreur
+ WHERE utilisateur_id = current_setting('demo.livreur_user')::bigint;
 RESET ROLE;
 UPDATE utilisateur SET doit_changer_mot_de_passe = false WHERE nom_utilisateur LIKE 'demo.%';
 SET ROLE pressing_app;
@@ -128,4 +156,4 @@ SELECT non_reclame_avertir(id, 'TELEPHONE', 'Joint au 677 45 67 89, devait passe
 RESET ROLE;
 UPDATE commande_non_reclamee SET avertie_le = now() - interval '40 days' WHERE commande_id = (SELECT id FROM demo_cmd WHERE n = 6);
 
-SELECT 'Données de démonstration installées. Connexion : demo.proprio, demo.gerant, demo.recep, demo.atelier, demo.caisse ou demo.admin — mot de passe Demo2026!' AS resultat;
+SELECT 'Données de démonstration installées. Connexion : demo.proprio, demo.gerant, demo.recep, demo.atelier, demo.caisse, demo.livreur ou demo.admin — mot de passe Demo2026!' AS resultat;

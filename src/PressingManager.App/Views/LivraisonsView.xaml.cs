@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using PressingManager.App.ViewModels;
+using PressingManager.Core.Email;
 using PressingManager.Core.Livraisons;
 
 namespace PressingManager.App.Views;
@@ -49,9 +50,14 @@ public partial class LivraisonsView : UserControl
         {
             var commandes = await _vm.Service.CommandesLivrablesAsync();
             var zones = await _vm.Service.ZonesAsync();
-            if (commandes.Count == 0 || zones.Count == 0)
+            if (commandes.Count == 0)
             {
-                MessageBox.Show("Aucune commande ou zone disponible.", "Livraisons");
+                MessageBox.Show("Aucune commande terminée et non encore livrée n’est disponible.", "Livraisons");
+                return;
+            }
+            if (zones.Count == 0)
+            {
+                MessageBox.Show("Aucune zone de livraison active n’est configurée. Ajoutez une zone et un tarif courant avant de demander une livraison.", "Livraisons");
                 return;
             }
 
@@ -113,7 +119,7 @@ public partial class LivraisonsView : UserControl
         try
         {
             var code = SaisieDialog.Demander("Confirmation",
-                "Code à 6 chiffres communiqué par le client (laisser vide si signature non disponible)",
+                "Code de confirmation à 6 chiffres communiqué par le client",
                 "", obligatoire: false);
             if (code is null) return;
 
@@ -124,6 +130,56 @@ public partial class LivraisonsView : UserControl
             var resultat = await _vm.Service.ConfirmerAsync(ligne.Id, code, null, nom, false, null);
             MessageBox.Show(resultat.Message, "Livraisons");
             if (resultat.Succes) await _vm.ActualiserAsync();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Impossible de confirmer : " + ex.Message, "Livraisons",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private async void ConfirmerTournee_Click(object sender, RoutedEventArgs e)
+    {
+        if (_vm is null || !_vm.EstLivreur || TourneeGrille.SelectedItem is not LivraisonTournee ligne) return;
+        var code = SaisieDialog.Demander("Confirmation de livraison",
+            $"Code à 6 chiffres pour la commande {ligne.NumeroCommande}", "", obligatoire: true);
+        if (code is null) return;
+        await ConfirmerLivreurAsync(ligne.LivraisonId, code);
+    }
+
+    private async void ScannerQr_Click(object sender, RoutedEventArgs e)
+    {
+        if (_vm is null || !_vm.EstLivreur) return;
+        var contenu = SaisieDialog.Demander("Scanner le QR",
+            "Scannez le QR avec un lecteur USB/Bluetooth ou collez son contenu PMLIV|id|code.",
+            "PMLIV|", obligatoire: true);
+        if (contenu is null) return;
+        if (!LivraisonQr.TryAnalyser(contenu, out var livraisonId, out var code))
+        {
+            MessageBox.Show("QR invalide. Le format attendu est PMLIV|id_livraison|code.", "Livraisons",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        if (_vm.Tournee.All(x => x.LivraisonId != livraisonId))
+        {
+            MessageBox.Show("Cette livraison ne figure pas dans votre tournée du jour.", "Livraisons",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        await ConfirmerLivreurAsync(livraisonId, code);
+    }
+
+    private async Task ConfirmerLivreurAsync(long livraisonId, string code)
+    {
+        if (_vm is null) return;
+        var nom = SaisieDialog.Demander("Réceptionnaire",
+            "Nom de la personne qui réceptionne", obligatoire: true);
+        if (nom is null) return;
+        try
+        {
+            var resultat = await _vm.Service.ConfirmerAsync(livraisonId, code, null, nom, false, null);
+            MessageBox.Show(resultat.Message, "Livraisons");
+            if (resultat.Succes) await _vm.ChargerTourneeAsync();
         }
         catch (Exception ex)
         {

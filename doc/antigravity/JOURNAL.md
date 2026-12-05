@@ -54,3 +54,69 @@
 **Correction** : ajout de `database/demo/charger_donnees_demo_manuellement.ps1`. Le script demande le mot de passe PostgreSQL sans le stocker dans le fichier, exécute `donnees_demo.sql` dans une transaction, puis vérifie la présence des six comptes actifs `demo.*`.
 
 **Utilisation** : depuis la racine du projet, exécuter `powershell -ExecutionPolicy Bypass -File database/demo/charger_donnees_demo_manuellement.ps1`, puis saisir `DEMO` et le mot de passe PostgreSQL. Aucun commit ni push n’a été effectué.
+
+## 2026-12-04 — Préparation de l’audit métier du pressing
+
+**Contexte étudié** : dépôt et diagnostic, identification de chaque article, tri, détachage, traitement, finition, contrôle qualité, conditionnement, retrait ou livraison et gestion des réclamations.
+
+**Document créé** : `doc/audit/CONTEXTE_METIER_PRESSING.md`, avec les sources consultées, l’inventaire des modules actuels et la grille de décision. Aucun code fonctionnel n’a été modifié pendant cette étape.
+
+## 2026-12-04 — Audit du cycle des livraisons
+
+**Constat principal** : la base possède les fonctions de livraison, le code à 6 chiffres et le format QR `PMLIV|id|code`, mais l’écran WPF ne branche ni affichage ni lecture du QR. Le dialogue `DialoguesLivraison.cs` est vide, la confirmation ne collecte pas de signature et le message de saisie est contradictoire avec la règle `PREUVE_REQUISE`.
+
+**Autres écarts** : les commandes `EN_ATTENTE` et `EN_TRAITEMENT` sont proposées alors que la confirmation exige `TERMINEE` ; `livraisons_du_jour_livreur` n’est utilisé par aucun dépôt ou écran ; plusieurs informations de tournée ne sont pas saisissables.
+
+**Document créé** : `doc/audit/AUDIT_LIVRAISONS.md`, avec la matrice des rôles, le scénario nominal, les cas négatifs et les décisions à valider. Aucun code fonctionnel n’a été modifié. Le test dynamique est bloqué par une dépendance NuGet manquante (`Microsoft.Extensions.Logging.Generators.dll`) dans le cache local.
+
+## 2026-12-04 — Correction du service livraison et du mode livreur
+
+**Corrections** : ajout d’un mode livreur limité à sa tournée du jour et à son historique ; appel sécurisé de `livraisons_du_jour_livreur` ; ajout de la confirmation par code et par contenu QR `PMLIV|id|code` ; contrôle que le QR appartient à la tournée ; message de confirmation corrigé ; commandes non prêtes retirées de la liste des demandes ; identifiant de livraison ajouté dans l’e-mail client avec le QR.
+
+**Fichiers modifiés** : `src/PressingManager.Core/Livraisons/ModelesLivraison.cs`, `src/PressingManager.Core/Livraisons/ServiceLivraisons.cs`, `src/PressingManager.Infrastructure/Livraisons/PostgresLivraisonRepository.cs`, `src/PressingManager.App/ViewModels/LivraisonsViewModel.cs`, `src/PressingManager.App/Views/LivraisonsView.xaml`, `src/PressingManager.App/Views/LivraisonsView.xaml.cs`, `src/PressingManager.Core/Email/ConstructeurMessages.cs`.
+
+**Validation** : la restauration locale ne contient pas tous les paquets requis ; la restauration NuGet publique échoue par erreur TLS/certificat. Le build complet reste donc à effectuer dès que les dépendances seront disponibles. Aucun commit ni push n’a été effectué.
+
+## 2026-12-04 — Données de démonstration du parcours livraison
+
+**Diagnostic** : le message « Aucune commande ou zone disponible » provenait de l’absence de `zone_livraison` et de `tarif_livraison` dans `database/demo/donnees_demo.sql`. Les commandes `TERMINEE` existaient, mais aucune zone active avec un tarif courant en XAF ne pouvait être proposée.
+
+**Correction** : ajout de deux zones et de leurs tarifs XAF, ainsi que d’un compte `demo.livreur` rattaché à AG01. Le script idempotent `database/demo/ajouter_livraisons_demo.sql` permet d’appliquer ces données à une base démo déjà installée sans la recréer. L’écran distingue désormais l’absence de commande prête de l’absence de zone tarifée.
+
+**Fichiers modifiés** : `database/demo/donnees_demo.sql`, `database/demo/ajouter_livraisons_demo.sql`, `database/installer_base.ps1`, `src/PressingManager.App/Views/LivraisonsView.xaml.cs`.
+
+**Validation** : la base locale existante doit exécuter le script d’ajout, puis l’application doit être relancée. Aucun commit ni push n’a été effectué.
+
+## 2026-12-05 — Installation démo identique pour l’équipe
+
+**Constat** : aucun fichier `install.pk1` n’existe dans le dépôt ni dans le dossier GitHub du projet. L’entrée d’installation réelle est `database/installer_base.ps1`, complétée par `database/demo/charger_donnees_demo_manuellement.ps1`.
+
+**Correction** : les deux scripts vérifient maintenant les sept comptes actifs (`demo.admin`, `demo.proprio`, `demo.gerant`, `demo.recep`, `demo.atelier`, `demo.caisse`, `demo.livreur`). Avec `-AvecDemo`, la première installation charge aussi les zones, tarifs, livreur, clients, commandes et données nécessaires au parcours de livraison.
+
+**Fichiers modifiés** : `database/installer_base.ps1` et `database/demo/charger_donnees_demo_manuellement.ps1`.
+
+**Utilisation équipe** : `powershell -ExecutionPolicy Bypass -File database/installer_base.ps1 -AvecDemo`. Aucun commit ni push n’a été effectué.
+
+## 2026-12-05 — Correction du script d’ajout livraison sous RLS
+
+**Erreur rencontrée** : `ajouter_livraisons_demo.sql` exécutait `SET ROLE pressing_app` avant de rechercher `demo.proprio` et l’agence `AG01`. La RLS masquait alors ces lignes ; la conversion d’une valeur vide en `bigint` échouait à la ligne 11.
+
+**Correction** : le script lit et valide les identifiants sous le rôle PostgreSQL appelant, définit `app.entreprise_id`, `app.utilisateur_id` et `app.agence_id`, puis seulement passe sous `pressing_app`. Les erreurs de données absentes sont maintenant explicites.
+
+**Fichiers modifiés** : `database/demo/ajouter_livraisons_demo.sql` et `doc/antigravity/JOURNAL.md`. Aucun commit ni push n’a été effectué.
+
+## 2026-12-05 — Complément automatique d’une démo partielle
+
+**Constat** : la base de l’équipe contenait déjà les six comptes historiques, dont `demo.admin`, mais pas encore `demo.livreur`, les zones ni les tarifs. Le chargeur complet refusait donc de rejouer `donnees_demo.sql`.
+
+**Correction** : `charger_donnees_demo_manuellement.ps1` détecte désormais une démo existante à partir de n’importe lequel des comptes démo et exécute directement `ajouter_livraisons_demo.sql`. La recherche de l’agence accepte `AG01` ou le nom `Akwa`, puis valide séparément l’entreprise et l’agence avant l’activation de la RLS.
+
+**Fichiers modifiés** : `database/demo/charger_donnees_demo_manuellement.ps1`, `database/demo/ajouter_livraisons_demo.sql` et `doc/antigravity/JOURNAL.md`. Aucun commit ni push n’a été effectué.
+
+## 2026-12-05 — Correctif PostgreSQL 17 de commande_creer
+
+**Erreur rencontrée** : le chargement complet des données démo échouait dans `commande_creer` avec `column reference "a.entreprise_id" is ambiguous`. PostgreSQL annulait ensuite toute la transaction, ce qui expliquait l’impression d’une installation plus incomplète.
+
+**Correction** : ajout de la migration `017_correctif_commande_creer_postgresql17.sql`. Elle remplace la fonction avec des alias explicites (`ag`, `ent`, `pre`) et doit être appliquée avant de rejouer le chargement démo.
+
+**Fichiers ajoutés** : `database/migrations/017_correctif_commande_creer_postgresql17.sql`. Aucun commit ni push n’a été effectué.

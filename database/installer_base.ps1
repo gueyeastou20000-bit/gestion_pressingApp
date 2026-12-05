@@ -11,7 +11,8 @@
     Avec -MigrationsSeulement : n'exécute que les migrations pas encore appliquées
     (vos données locales sont conservées).
     Avec -AvecDemo : ajoute à la fin les données de démonstration (database\demo\donnees_demo.sql) :
-    entreprise fictive, 2 agences, comptes demo.* (mot de passe Demo2026!), prix, clients, commandes.
+    entreprise fictive, 2 agences, comptes demo.* (mot de passe Demo2026!), zones/tarifs de livraison,
+    un livreur, prix, clients et commandes.
     Pour une base de DÉVELOPPEMENT seulement.
 #>
 param(
@@ -115,12 +116,12 @@ try {
 	    if (-not (Test-Path $fichierDemo)) { throw "Fichier demo introuvable : $fichierDemo" }
 	    Invoke-Psql $Base @("-1", "-f", $fichierDemo)
 
-	    $requeteComptesDemo = "SELECT count(*) FROM utilisateur WHERE nom_utilisateur IN ('demo.admin', 'demo.proprio', 'demo.gerant', 'demo.recep', 'demo.atelier', 'demo.caisse') AND actif;"
+	    $requeteComptesDemo = "SELECT count(*) FROM utilisateur WHERE nom_utilisateur IN ('demo.admin', 'demo.proprio', 'demo.gerant', 'demo.recep', 'demo.atelier', 'demo.caisse', 'demo.livreur') AND actif;"
 	    $nbComptesDemo = [int](& $psql -h $Hote -p $Port -U postgres -d $Base -w -tA -c $requeteComptesDemo)
-	    if ($LASTEXITCODE -ne 0 -or $nbComptesDemo -ne 6) {
-	        throw "Les donnees demo ont ete chargees mais les six comptes attendus sont absents (trouves : $nbComptesDemo)."
+	    if ($LASTEXITCODE -ne 0 -or $nbComptesDemo -ne 7) {
+	        throw "Les donnees demo ont ete chargees mais les sept comptes attendus sont absents (trouves : $nbComptesDemo)."
 	    }
-	    Write-Host "Comptes demo installes : demo.admin, demo.proprio, demo.gerant, demo.recep, demo.atelier, demo.caisse. Mot de passe : Demo2026!" -ForegroundColor Green
+	    Write-Host "Comptes demo installes : demo.admin, demo.proprio, demo.gerant, demo.recep, demo.atelier, demo.caisse, demo.livreur. Mot de passe : Demo2026!" -ForegroundColor Green
 	}
 }
 finally {

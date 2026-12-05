@@ -1,4 +1,4 @@
-﻿using Npgsql;
+using Npgsql;
 using PressingManager.Core.Livraisons;
 using PressingManager.Core.Securite;
 using PressingManager.Infrastructure.Data;
@@ -36,7 +36,7 @@ public sealed class PostgresLivraisonRepository : DepotBase, ILivraisonRepositor
               LEFT JOIN client cl ON cl.id = c.client_id
               LEFT JOIN v_commande_solde v ON v.numero = c.numero
              WHERE (app_agence() IS NULL OR c.agence_id = app_agence())
-               AND c.statut IN ('EN_ATTENTE', 'EN_TRAITEMENT', 'TERMINEE')
+               AND c.statut = 'TERMINEE'
                AND NOT EXISTS (SELECT 1 FROM livraison l
                                  WHERE l.commande_id = c.id AND l.statut IN ('DEMANDEE', 'ASSIGNEE', 'LIVREE'))
              ORDER BY c.id DESC LIMIT 200",
@@ -58,6 +58,30 @@ public sealed class PostgresLivraisonRepository : DepotBase, ILivraisonRepositor
             "AND (app_agence() IS NULL OR EXISTS (SELECT 1 FROM livreur_agence la WHERE la.livreur_id=lv.id AND la.agence_id=app_agence())) " +
             "ORDER BY lv.nom",
             r => new LivreurChoix(r.GetInt64(0), r.GetString(1), r.GetString(2)), ct);
+
+    public async Task<IReadOnlyList<LivraisonTournee>> TourneeDuJourAsync(CancellationToken ct = default) =>
+        await ListeAsync(
+            "SELECT livraison_id, numero_commande, client, adresse, quartier, point_repere, " +
+            "telephone_contact, indications, creneau, statut_cdc, solde_restant " +
+            "FROM livraisons_du_jour_livreur(app_utilisateur(), current_date)",
+            r => new LivraisonTournee(r.GetInt64(0), r.GetString(1), r.GetString(2), r.GetString(3),
+                Texte(r, "quartier"), Texte(r, "point_repere"), Texte(r, "telephone_contact"),
+                Texte(r, "indications"), Texte(r, "creneau"), r.GetString(9), Convert.ToDecimal(r.GetValue(10))), ct);
+
+    public async Task<IReadOnlyList<LivraisonHistorique>> HistoriqueLivreurAsync(CancellationToken ct = default) =>
+        await ListeAsync(@"
+            SELECT h.livraison_id, c.numero, trim(concat_ws(' ', cl.prenom, cl.nom)) AS client_nom, h.evenement,
+                   h.statut_ancien, h.statut_nouveau, h.commentaire, h.cree_le
+              FROM livraison_historique h
+              JOIN livraison l ON l.id = h.livraison_id
+              JOIN livreur lv ON lv.id = l.livreur_id AND lv.utilisateur_id = app_utilisateur()
+              JOIN commande c ON c.id = l.commande_id
+              LEFT JOIN client cl ON cl.id = c.client_id
+             WHERE (app_agence() IS NULL OR l.agence_id = app_agence())
+             ORDER BY h.cree_le DESC, h.id DESC LIMIT 500",
+            r => new LivraisonHistorique(r.GetInt64(0), r.GetString(1), Texte(r, "client_nom") ?? "",
+                r.GetString(3), Texte(r, "statut_ancien"), r.GetString(5), Texte(r, "commentaire"),
+                r.GetFieldValue<DateTimeOffset>(7)), ct);
 
     // ValeurAsync<long> retourne Task<long> (pas Task<long?>) : pas de ?? ici.
     public Task<long> DemanderAsync(long commandeId, long zoneId, string adresse, CancellationToken ct = default) =>
