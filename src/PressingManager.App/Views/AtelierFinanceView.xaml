@@ -126,6 +126,8 @@
                                 <TextBox Style="{StaticResource Champ}" Text="{Binding ReferencePaiement, UpdateSourceTrigger=PropertyChanged}"/>
                                 <TextBlock Text="E-mail du reçu (facultatif)" Style="{StaticResource Etiquette}"/>
                                 <TextBox Style="{StaticResource Champ}" ToolTip="Si vide, l'adresse consentie du client sera utilisée" Text="{Binding EmailFacture, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Text="Le reçu PDF est envoyé en arrière-plan après l’encaissement, sans attendre le service périodique."
+                                           Style="{StaticResource SousTitrePage}" TextWrapping="Wrap" Margin="0,2,0,8"/>
                                 <TextBlock Text="Moyen de paiement" Style="{StaticResource Etiquette}"/>
                                 <ComboBox Style="{StaticResource Liste}" ItemsSource="{Binding Moyens}" DisplayMemberPath="Libelle" SelectedItem="{Binding Moyen}"/>
                                 <Button Content="Encaisser" Command="{Binding EncaisserCommand}" Margin="0,14,0,0"/>

@@ -14,6 +14,7 @@ public sealed record PaiementResume(long Id, long CommandeId, string NumeroComma
     public string TypeLibelle => Type == "REMBOURSEMENT" ? "Remboursement" : "Encaissement";
     public string ModeCaisseLibelle => Moyen == "Espèces" ? "Caisse (espèces)" : Moyen;
 }
+public sealed record EmailRecuPaiement(long Id, string Statut);
 
 /// <summary>Encaissements, remboursements et mouvements de caisse sur le schéma partagé.</summary>
 public sealed class FinanceDepot : DepotBase
@@ -69,6 +70,19 @@ public sealed class FinanceDepot : DepotBase
             "FROM commande c WHERE c.id = @c RETURNING id", ct,
             ("c", commandeId), ("m", montant), ("mp", moyenId), ("r", reference), ("s", sessionCaisseId),
             ("email", string.IsNullOrWhiteSpace(emailFacture) ? null : emailFacture.Trim()));
+
+    /// <summary>Retrouve l’e-mail PDF créé par le déclencheur SQL pour cette transaction.</summary>
+    public async Task<EmailRecuPaiement?> EmailRecuPaiementAsync(long paiementId, CancellationToken ct = default)
+    {
+        var emails = await ListeAsync(
+            "SELECT e.id, e.statut FROM paiement p " +
+            "JOIN email_sortant e ON e.commande_id = p.commande_id " +
+            "AND e.type_email = CASE WHEN p.type_operation = 'REMBOURSEMENT' THEN 'REMBOURSEMENT' ELSE 'PAIEMENT_RECU' END " +
+            "AND e.donnees->>'numero_recu' = p.numero_recu " +
+            "WHERE p.id = @p ORDER BY e.id DESC LIMIT 1",
+            r => new EmailRecuPaiement(r.GetInt64(0), r.GetString(1)), ct, ("p", paiementId));
+        return emails.FirstOrDefault();
+    }
 
     public async Task<long> RembourserAsync(long paiementOrigineId, decimal montant, string motif, long? sessionCaisseId, CancellationToken ct = default) =>
         await ValeurAsync<long>("INSERT INTO paiement (entreprise_id, agence_id, commande_id, type_operation, montant, devise_code, " +
