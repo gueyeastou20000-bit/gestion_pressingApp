@@ -5,9 +5,17 @@ using PressingManager.Infrastructure.Data;
 namespace PressingManager.Infrastructure.Organisation;
 
 public sealed record Agence(long Id, string Code, string Nom, string? Adresse, string? Telephone, string? Email,
-    string? DeviseCode, bool Actif);
+    string? DeviseCode, bool Actif)
+{
+    public string Libelle => $"{Code} — {Nom}";
+}
 
 public sealed record Role(long Id, string Code, string Libelle, bool EstSysteme);
+
+public sealed record RoleEmploye(long RoleId, string Code, string Libelle, long? AgenceId, string? AgenceCode)
+{
+    public string Portee => AgenceCode ?? "Entreprise";
+}
 
 public sealed record Employe(long UtilisateurId, string Identifiant, string Nom, string? Prenom, string? Email,
     string? Telephone, bool Actif, DateTimeOffset? DerniereConnexion, string? Matricule, string? Poste, string? Roles)
@@ -61,6 +69,39 @@ public sealed class OrganisationDepot : DepotBase
             "SELECT id, code, libelle, est_systeme FROM role WHERE code <> 'ADMIN_PLATEFORME' " +
             "ORDER BY est_systeme DESC, libelle",
             r => new Role(r.GetInt64(0), r.GetString(1), r.GetString(2), r.GetBoolean(3)), ct);
+
+    /// <summary>Rôles que la session peut réellement attribuer dans l'agence, selon les droits applicables en base.</summary>
+    public Task<List<Role>> ListerRolesAttribuablesAsync(long agenceId, CancellationToken ct = default) =>
+        ListeAsync("SELECT role_id, code, libelle FROM roles_attribuables(@a::bigint) ORDER BY libelle",
+            r => new Role(r.GetInt64(0), r.GetString(1), r.GetString(2), true), ct, ("a", agenceId));
+
+    /// <summary>Compatibilité temporaire pour les bases pré-017 : les comptes restent consultables, l'administration des gérants est désactivée.</summary>
+    public async Task<List<Role>> ListerRolesAttribuablesCompatAsync(long agenceId, CancellationToken ct = default)
+    {
+        try { return await ListerRolesAttribuablesAsync(agenceId, ct); }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UndefinedFunction)
+        {
+            var roles = await ListerRolesAsync(ct);
+            return roles.Where(r => r.Code is not "ADMIN_PLATEFORME" and not "PROPRIETAIRE" and not "GERANT").ToList();
+        }
+    }
+
+    public Task<List<RoleEmploye>> ListerRolesEmployeAsync(long utilisateurId, long? agenceId, CancellationToken ct = default) =>
+        ListeAsync("SELECT role_id, code, libelle, agence_id, agence_code FROM employe_roles_lister(@u::bigint, @a::bigint)",
+            r => new RoleEmploye(r.GetInt64(0), r.GetString(1), r.GetString(2),
+                r.IsDBNull(3) ? null : r.GetInt64(3), Texte(r, "agence_code")),
+            ct, ("u", utilisateurId), ("a", agenceId));
+
+    public async Task<List<RoleEmploye>> ListerRolesEmployeCompatAsync(long utilisateurId, long? agenceId, CancellationToken ct = default)
+    {
+        try { return await ListerRolesEmployeAsync(utilisateurId, agenceId, ct); }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UndefinedFunction)
+        {
+            var employe = (await ListerEmployesAsync(agenceId, ct)).FirstOrDefault(e => e.UtilisateurId == utilisateurId);
+            return (employe?.Roles ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+                .Select(libelle => new RoleEmploye(0, "", libelle, agenceId, null)).ToList();
+        }
+    }
 
     /// <summary>Codes des permissions de l'utilisateur connecté dans son agence de travail (pour adapter les écrans).</summary>
     public async Task<HashSet<string>> MesPermissionsAsync(CancellationToken ct = default)

@@ -55,3 +55,11 @@ Gardez la clé : sans elle, le mot de passe enregistré en base est inutilisable
 - Refus du serveur (mauvais mot de passe, adresse invalide) : `email_marquer_echec`, 5 tentatives au maximum.
 - Le service lance aussi toutes les heures `expirer_livraisons()`, `expirer_recompenses()` et `generer_derniers_avertissements()`.
 - Un seul service doit tourner par base. Plusieurs ne dupliqueraient rien (verrou `SKIP LOCKED`), mais ce n'est pas testé.
+
+
+
+
+
+le proprio et gerant devrait avoir une interface de gestion personnel les permettants d ajouter des personnes ou de gerer le personnel(changer leur droit leur role) le proprio pourrait lui en plus gerer des gerants ajouter comme supprimer mais le gerant c est le proprio qui le gere uniquement&#x20;
+
+tu remarqueras depuis la derniere fois l papli a evoluer donc prend sen contexte avant toute modificaiton
