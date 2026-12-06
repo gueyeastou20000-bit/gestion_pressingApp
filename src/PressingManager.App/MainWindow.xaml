@@ -7,7 +7,7 @@
         Icon="pack://application:,,,/PressingManager.App;component/Assets/Brand/KING_LOGO_2.ico"
         Width="1320" Height="800" MinWidth="1200" MinHeight="700"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource Fond}" FontFamily="Segoe UI">
+        Background="{DynamicResource Fond}" FontFamily="Segoe UI">
 
     <Window.Resources>
         <!-- Quel écran afficher pour quel ViewModel -->
@@ -49,14 +49,17 @@
             <views:AtelierFinanceView/>
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:ParametresViewModel}">
-         <views:ParametresView/>
+            <views:ParametresView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:GestionPersonnelViewModel}">
+            <views:GestionPersonnelView/>
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:PlaceholderViewModel}">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                 <TextBlock Text="{Binding Title, Mode=OneWay}" FontSize="26" FontWeight="Bold"
-                           Foreground="{StaticResource InkBrush}" HorizontalAlignment="Center"/>
+                           Foreground="{DynamicResource InkBrush}" HorizontalAlignment="Center"/>
                 <TextBlock Text="Ce module est en cours de développement." FontSize="14" Margin="0,8,0,0"
-                           Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center"/>
+                           Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center"/>
             </StackPanel>
         </DataTemplate>
 
@@ -116,8 +119,9 @@
             </Style.Triggers>
         </Style>
 
+        <!-- Le menu bleu garde les mêmes couleurs dans les deux thèmes : blanc et jaune fixes. -->
         <Style x:Key="GhostButton" TargetType="Button">
-            <Setter Property="Foreground" Value="{StaticResource Surface}"/>
+            <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -165,16 +169,16 @@
                 <!-- Logo -->
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
-                    <Image Width="400" Height="60" HorizontalAlignment="Left" VerticalAlignment="Center"
+                    <Image Width="190" Height="46" HorizontalAlignment="Left" VerticalAlignment="Center"
                            Source="pack://application:,,,/PressingManager.App;component/Assets/Brand/KING.png"
                            Stretch="Uniform" Visibility="{Binding MenuReplie, Converter={StaticResource InverseVisibleSi}}"/>
                     <Button Grid.Column="1" Width="36" Height="36" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Center"
-                            Background="{StaticResource TransparentBrush}" BorderThickness="0" Foreground="{StaticResource Surface}"
+                            Background="{StaticResource TransparentBrush}" BorderThickness="0" Foreground="White"
                             Command="{Binding BasculerMenuCommand}" ToolTip="Réduire ou développer le menu">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border x:Name="BurgerBd" Background="{StaticResource TransparentBrush}" CornerRadius="10" Width="36" Height="36">
-                                    <Path Data="M8,9 H20 M8,14 H20 M8,19 H20" Stroke="{StaticResource Surface}" StrokeThickness="1.8"
+                                    <Path Data="M8,9 H20 M8,14 H20 M8,19 H20" Stroke="White" StrokeThickness="1.8"
                                           StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <ControlTemplate.Triggers>
@@ -227,10 +231,10 @@
                         </Style>
                     </StackPanel.Style>
                     <TextBlock Text="{Binding AlertesTexte, Mode=OneWay}" FontSize="12.5" FontWeight="SemiBold"
-                               Foreground="{StaticResource Warning}" Margin="0,0,0,12"/>
+                               Foreground="#FDE68A" Margin="0,0,0,12"/>
                     <TextBlock Text="Connecté en tant que" FontSize="11.5" Foreground="{StaticResource WhiteMuted}"/>
                     <TextBlock Text="{Binding FullName, Mode=OneWay}" FontSize="14" FontWeight="SemiBold"
-                               Foreground="{StaticResource Surface}" Margin="0,2,0,6" TextTrimming="CharacterEllipsis"/>
+                               Foreground="White" Margin="0,2,0,6" TextTrimming="CharacterEllipsis"/>
                     <TextBlock Text="{Binding AgenceLibelle, Mode=OneWay}" FontSize="12" Foreground="{StaticResource WhiteStrong}"
                                Margin="0,0,0,10" TextTrimming="CharacterEllipsis"/>
                     <Button Style="{StaticResource GhostButton}" Content="Changer d'agence" Margin="0,0,0,8"
@@ -241,7 +245,7 @@
         </Border>
 
         <!-- ================= ZONE DE CONTENU ================= -->
-        <Grid Grid.Column="1">
+        <Grid Grid.Column="1" TextElement.Foreground="{DynamicResource TexteFonce}">
             <ContentControl Content="{Binding CurrentView}"/>
         </Grid>
     </Grid>

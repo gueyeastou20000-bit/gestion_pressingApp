@@ -3,8 +3,10 @@ using System.Windows;
 using PressingManager.App.Common;
 using PressingManager.App.Services;
 using PressingManager.App.Views;
+using PressingManager.Core.Email;
 using PressingManager.Core.Securite;
 using PressingManager.Infrastructure.Commandes;
+using PressingManager.Infrastructure.Email;
 using PressingManager.Infrastructure.Finance;
 
 namespace PressingManager.App.ViewModels;
@@ -268,13 +270,75 @@ public sealed class AtelierFinanceViewModel : PageViewModel
         { AfficherErreur("Saisissez une adresse e-mail valide pour le reçu."); return; }
         var sessionId = moyen.Especes ? SessionCaisse?.Id : null;
         if (moyen.Especes && sessionId is null) { AfficherErreur("Ouvrez une session de caisse avant un encaissement en espèces."); return; }
-        if (await ExecuterAsync(async () => await SessionApp.Finance.EnregistrerPaiementAsync(commande.Id, montant.Value, moyen.Id, sessionId, ReferencePaiement, EmailFacture),
+        long paiementId = 0;
+        if (await ExecuterAsync(async () => paiementId = await SessionApp.Finance.EnregistrerPaiementAsync(
+                commande.Id, montant.Value, moyen.Id, sessionId, ReferencePaiement, EmailFacture),
             "Paiement enregistré et reçu numéroté par la base."))
         {
             MontantPaiement = "";
             ReferencePaiement = "";
             EmailFacture = "";
             await ChargerToutAsync();
+            await DemarrerEnvoiRecuAsync(paiementId);
+        }
+    }
+
+    private async Task DemarrerEnvoiRecuAsync(long paiementId)
+    {
+        try
+        {
+            var email = await SessionApp.Finance.EmailRecuPaiementAsync(paiementId);
+            if (email is null)
+            {
+                AfficherInfo("Paiement enregistré. Aucun e-mail de reçu n’a été créé : le client n’a pas d’adresse e-mail consentie et aucune adresse n’a été saisie pour ce paiement.");
+                return;
+            }
+
+            if (email.Statut == "ENVOYE")
+            {
+                AfficherInfo("Paiement enregistré. Le reçu PDF a déjà été envoyé au client.");
+                return;
+            }
+
+            if (email.Statut != "EN_ATTENTE")
+            {
+                AfficherInfo($"Paiement enregistré. Le reçu e-mail est au statut {email.Statut}; consultez le journal e-mails pour le renvoyer.");
+                return;
+            }
+
+            AfficherInfo("Paiement enregistré. Envoi du reçu PDF lancé en arrière-plan…");
+            _ = EnvoyerRecuEnArrierePlanAsync(email.Id);
+        }
+        catch (Exception ex)
+        {
+            AfficherInfo("Paiement enregistré. Le reçu e-mail reste à vérifier dans le journal : " + ex.Message);
+        }
+    }
+
+    private async Task EnvoyerRecuEnArrierePlanAsync(long emailId)
+    {
+        try
+        {
+            var contexte = SessionApp.Contexte ?? throw new InvalidOperationException("La session est fermée.");
+            var configurations = new PostgresConfigurationSmtpRepository(
+                SessionApp.Source,
+                ProtecteurSecretAesGcm.DepuisBase64(SessionApp.CleEmailBase64),
+                () => contexte);
+            var service = new ServiceEnvoiEmails(
+                new PostgresFileEmailRepository(SessionApp.Source, () => contexte),
+                configurations,
+                new ExpediteurMailKit(),
+                new GenerateurQrCode(),
+                generateurDocuments: new GenerateurDocumentEmail());
+            var resultat = await service.EnvoyerImmediatementAsync(emailId);
+            if (resultat is { Envoyes: > 0 })
+                AfficherInfo("Reçu PDF envoyé au client. Le paiement et la transaction sont enregistrés.");
+            else
+                AfficherInfo("Paiement enregistré. Le reçu est déjà pris en charge ou reste dans la file; consultez le journal e-mails.");
+        }
+        catch (Exception ex)
+        {
+            AfficherInfo("Paiement enregistré, mais l’envoi immédiat du reçu a échoué. Le message reste dans le journal e-mails : " + ex.Message);
         }
     }
 

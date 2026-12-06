@@ -27,6 +27,7 @@ public partial class ConfigurationEmailWindow : Window
             ?? throw new InvalidOperationException("Aucune entreprise active.");
         _depot = SessionApp.ConfigurationEmail;
         Securite.SelectedIndex = 0;
+        Title = $"Configuration e-mail — entreprise {_entrepriseId}";
         Loaded += async (_, _) => await ChargerAsync();
     }
 
@@ -105,26 +106,49 @@ public partial class ConfigurationEmailWindow : Window
         }
     }
 
-    private async void Enregistrer_Click(object sender, RoutedEventArgs e) => await EnregistrerAsync();
+    private async void Enregistrer_Click(object sender, RoutedEventArgs e)
+    {
+        if (!CommencerOperation("Enregistrement de la configuration…")) return;
+        try { await EnregistrerAsync(); }
+        finally { TerminerOperation(); }
+    }
 
     private async void Tester_Click(object sender, RoutedEventArgs e)
     {
-        if (!await EnregistrerAsync()) return;
-        if (!MailAddress.TryCreate(DestinataireTest.Text.Trim(), out var destinataire) ||
-            !string.Equals(destinataire.Address, DestinataireTest.Text.Trim(), StringComparison.OrdinalIgnoreCase))
-        {
-            Info.Text = "Saisissez une adresse e-mail valide pour recevoir le test.";
-            DestinataireTest.Focus();
-            return;
-        }
+        if (!CommencerOperation("Enregistrement puis test SMTP…")) return;
         try
         {
-            var service = new ServiceEnvoiEmails(new PostgresFileEmailRepository(SessionApp.Source), _depot,
-                new ExpediteurMailKit(), new GenerateurQrCode(), generateurDocuments: new GenerateurDocumentEmail());
-            await service.EnvoyerTestAsync(_entrepriseId, destinataire.Address);
-            Info.Text = $"E-mail de test envoyé à {destinataire.Address}. Vérifiez aussi les courriers indésirables.";
+            if (!await EnregistrerAsync()) return;
+            if (!MailAddress.TryCreate(DestinataireTest.Text.Trim(), out var destinataire) ||
+                !string.Equals(destinataire.Address, DestinataireTest.Text.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                Info.Text = "Saisissez une adresse e-mail valide pour recevoir le test.";
+                EtatOperation.Text = "Test non lancé : vérifiez l’adresse de destination.";
+                DestinataireTest.Focus();
+                return;
+            }
+            try
+            {
+                EtatOperation.Text = $"Configuration enregistrée pour l’entreprise {_entrepriseId}. Connexion SMTP en cours (délai maximal : 30 s)…";
+                using var delai = new CancellationTokenSource(TimeSpan.FromSeconds(35));
+                var service = new ServiceEnvoiEmails(new PostgresFileEmailRepository(SessionApp.Source), _depot,
+                    new ExpediteurMailKit(), new GenerateurQrCode(), generateurDocuments: new GenerateurDocumentEmail());
+                await service.EnvoyerTestAsync(_entrepriseId, destinataire.Address, delai.Token);
+                Info.Text = $"E-mail de test envoyé à {destinataire.Address}. Vérifiez aussi les courriers indésirables.";
+                EtatOperation.Text = "Test SMTP réussi.";
+            }
+            catch (OperationCanceledException)
+            {
+                Info.Text = "Le test SMTP a dépassé 35 secondes. Vérifiez le réseau, le serveur et le port SMTP.";
+                EtatOperation.Text = "Test interrompu après expiration du délai.";
+            }
+            catch (Exception ex)
+            {
+                Info.Text = "Échec du test SMTP : " + ex.Message;
+                EtatOperation.Text = "La configuration est enregistrée, mais le test SMTP a échoué.";
+            }
         }
-        catch (Exception ex) { Info.Text = "Échec du test SMTP : " + ex.Message; }
+        finally { TerminerOperation(); }
     }
 
     private async Task<bool> EnregistrerAsync()
@@ -133,18 +157,21 @@ public partial class ConfigurationEmailWindow : Window
             !int.TryParse(Limite.Text, out var limite) || limite < 1)
         {
             Info.Text = "Le port doit être entre 1 et 65535 et la limite horaire doit être supérieure à zéro.";
+            EtatOperation.Text = "Enregistrement annulé : corrigez les champs signalés.";
             return false;
         }
         if (!MailAddress.TryCreate(Identifiant.Text.Trim(), out var compte) ||
             !string.Equals(compte.Address, Identifiant.Text.Trim(), StringComparison.OrdinalIgnoreCase))
         {
-            Info.Text = "Saisissez une adresse valide pour le compte d’envoi.";
+            Info.Text = "Le compte SMTP doit être une adresse complète (par exemple nom@gmail.com), pas un nom seul.";
+            EtatOperation.Text = "Enregistrement annulé : le compte SMTP doit être une adresse e-mail complète.";
             Identifiant.Focus();
             return false;
         }
         if (!string.IsNullOrWhiteSpace(AdresseReponse.Text) && !MailAddress.TryCreate(AdresseReponse.Text.Trim(), out _))
         {
             Info.Text = "L’adresse de réponse n’est pas valide.";
+            EtatOperation.Text = "Enregistrement annulé : corrigez l’adresse de réponse.";
             AdresseReponse.Focus();
             return false;
         }
@@ -154,12 +181,14 @@ public partial class ConfigurationEmailWindow : Window
         if (string.IsNullOrWhiteSpace(motDePasse))
         {
             Info.Text = "Saisissez le mot de passe d’application du compte SMTP.";
+            EtatOperation.Text = "Enregistrement annulé : saisissez le mot de passe d’application.";
             MotDePasse.Focus();
             return false;
         }
         if (string.IsNullOrWhiteSpace(Hote.Text) || string.IsNullOrWhiteSpace(NomExpediteur.Text))
         {
             Info.Text = "Le serveur SMTP et le nom d’expéditeur sont obligatoires.";
+            EtatOperation.Text = "Enregistrement annulé : le serveur SMTP et le nom sont obligatoires.";
             return false;
         }
 
@@ -173,16 +202,38 @@ public partial class ConfigurationEmailWindow : Window
                 string.IsNullOrWhiteSpace(AdresseReponse.Text) ? null : AdresseReponse.Text.Trim(),
                 limite, _logo, _logoMime);
             await _depot.EnregistrerAsync(_entrepriseId, configuration);
-            _existante = configuration;
+            var relue = await _depot.ObtenirAsync(_entrepriseId);
+            if (relue is null || string.IsNullOrWhiteSpace(relue.MotDePasse))
+                throw new InvalidOperationException($"L’écriture n’est pas relisible pour l’entreprise {_entrepriseId}. Vérifiez la connexion à la base, les droits et la clé de chiffrement.");
+            _existante = relue;
             MotDePasse.Clear();
-            Info.Text = "Configuration enregistrée et secret protégé dans le coffre Windows de ce compte.";
+            Info.Text = $"Configuration enregistrée et relue pour l’entreprise {_entrepriseId}. Le secret est protégé dans le coffre Windows de ce compte.";
+            EtatOperation.Text = $"Configuration SMTP active pour l’entreprise {_entrepriseId}.";
             return true;
         }
         catch (Exception ex)
         {
             Info.Text = "Enregistrement impossible : " + ex.Message;
+            EtatOperation.Text = "La configuration n’a pas été confirmée en base.";
             return false;
         }
+    }
+
+    private bool CommencerOperation(string message)
+    {
+        if (!IsLoaded || !BoutonEnregistrer.IsEnabled) return false;
+        BoutonFermer.IsEnabled = false;
+        BoutonEnregistrer.IsEnabled = false;
+        BoutonTester.IsEnabled = false;
+        EtatOperation.Text = message;
+        return true;
+    }
+
+    private void TerminerOperation()
+    {
+        BoutonFermer.IsEnabled = true;
+        BoutonEnregistrer.IsEnabled = true;
+        BoutonTester.IsEnabled = true;
     }
 
     private void Fermer_Click(object sender, RoutedEventArgs e) => Close();
