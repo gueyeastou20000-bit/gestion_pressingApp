@@ -125,10 +125,7 @@ public class MainViewModel : ViewModelBase
         if (SessionApp.A(Permissions.CaisseOuvrirFermer) || SessionApp.A(Permissions.CaisseMouvement) || SessionApp.A(Permissions.DepenseEnregistrer) || SessionApp.A(Permissions.CaisseRapport)) items.Add(new("caisse", "Caisse"));
         if (SessionApp.A(Permissions.RapportAgence) || SessionApp.A(Permissions.RapportConsolide) ||
             SessionApp.A(Permissions.RapportExporter)) items.Add(new("rapports", "Rapports"));
-        if (SessionApp.A(Permissions.EntrepriseParametrer) || SessionApp.A(Permissions.AgenceGerer) ||
-            SessionApp.A(Permissions.UtilisateurGerer) || SessionApp.A(Permissions.RoleGerer) ||
-            SessionApp.A(Permissions.EmailParametrer) || SessionApp.A(Permissions.FideliteParametrer) ||
-            SessionApp.A(Permissions.ZoneLivraisonGerer)) items.Add(new("parametres", "Paramètres"));
+        if (SessionApp.A(Permissions.UtilisateurGerer)) items.Add(new("personnel", "Personnel"));
         NavItems = items.ToArray();
         _selectedNav = NavItems[0];
         OnPropertyChanged(nameof(SelectedNav));
@@ -153,6 +150,7 @@ public class MainViewModel : ViewModelBase
             "production" => new AtelierFinanceViewModel("production"),
             "paiements" => new AtelierFinanceViewModel("paiements"),
             "caisse" => new AtelierFinanceViewModel("caisse"),
+            "personnel" => new GestionPersonnelViewModel(),
             _ => new PlaceholderViewModel(item.Label)
         };
         Afficher(vue);
