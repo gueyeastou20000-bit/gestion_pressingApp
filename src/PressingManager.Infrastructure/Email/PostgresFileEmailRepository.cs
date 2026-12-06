@@ -1,6 +1,8 @@
 using Npgsql;
 using NpgsqlTypes;
 using PressingManager.Core.Email;
+using PressingManager.Core.Securite;
+using PressingManager.Infrastructure.Data;
 
 namespace PressingManager.Infrastructure.Email;
 
@@ -20,8 +22,13 @@ public sealed class PostgresFileEmailRepository : IFileEmailCiblable
         FOR UPDATE SKIP LOCKED";
 
     private readonly NpgsqlDataSource _source;
+    private readonly Func<ContexteSession?>? _contexte;
 
-    public PostgresFileEmailRepository(NpgsqlDataSource source) => _source = source;
+    public PostgresFileEmailRepository(NpgsqlDataSource source, Func<ContexteSession?>? contexte = null)
+    {
+        _source = source;
+        _contexte = contexte;
+    }
 
     public async Task<IReservationEmail?> ReserverProchainAsync(CancellationToken ct = default)
         => await ReserverInterneAsync(null, ct);
@@ -31,7 +38,9 @@ public sealed class PostgresFileEmailRepository : IFileEmailCiblable
 
     private async Task<IReservationEmail?> ReserverInterneAsync(long? id, CancellationToken ct)
     {
-        var conn = await _source.OpenConnectionAsync(ct);
+        var conn = _contexte is null
+            ? await _source.OpenConnectionAsync(ct)
+            : await BaseDeDonnees.OuvrirAsync(_source, _contexte(), ct);
         NpgsqlTransaction? tx = null;
         try
         {

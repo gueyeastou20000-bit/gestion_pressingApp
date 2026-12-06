@@ -97,7 +97,8 @@ public partial class EnvoiEmailClientWindow : Window
             var commande = Commande.SelectedItem as CommandeResume;
             var id = await _depot.EnvoyerAsync(client.Id, commande?.Id, option.Type,
                 option.MessageLibre ? Objet.Text : null, option.MessageLibre ? Message.Text : null);
-            var service = new ServiceEnvoiEmails(new PostgresFileEmailRepository(SessionApp.Source),
+            var contexte = SessionApp.Contexte;
+            var service = new ServiceEnvoiEmails(new PostgresFileEmailRepository(SessionApp.Source, () => contexte),
                 SessionApp.ConfigurationEmail, new ExpediteurMailKit(), new GenerateurQrCode(),
                 generateurDocuments: new GenerateurDocumentEmail());
             var resultat = await service.EnvoyerImmediatementAsync(id);

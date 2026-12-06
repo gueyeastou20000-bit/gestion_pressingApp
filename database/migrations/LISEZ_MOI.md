@@ -15,7 +15,7 @@ Toute modification de la base (nouvelle table, nouvelle colonne, nouvelle foncti
 
 ## Appliquer les migrations des autres
 
-La migration 014 ajoute le logo d'entreprise aux paramètres SMTP. La migration 015 complète les e-mails de création et de livraison confirmée. La migration 016 ajoute l'envoi manuel immédiat de modèles structurés (facture/récapitulatif, demande de paiement, rapport de commande, fidélité et promotion), avec journalisation et reprise en file si le SMTP est indisponible. Appliquez les migrations avant de tester ces fonctions.
+La migration 014 ajoute le logo d'entreprise aux paramètres SMTP. La migration 015 complète les e-mails de création et de livraison confirmée. La migration 016 ajoute l'envoi manuel immédiat de modèles structurés (facture/récapitulatif, demande de paiement, rapport de commande, fidélité et promotion), avec journalisation et reprise en file si le SMTP est indisponible. La migration 017 rend les fonctions de gestion du personnel disponibles tout en réservant au propriétaire les actions sur les comptes gérants. La migration 018 réinstalle et vérifie les fonctions de consultation des rôles manquantes. Appliquez les migrations avant de tester ces fonctions.
 
 Après avoir récupéré `main` (`git pull` puis `git merge main` dans votre branche) :
 
