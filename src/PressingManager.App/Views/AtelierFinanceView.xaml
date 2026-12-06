@@ -44,7 +44,11 @@
                 <Grid Margin="0,18,0,0">
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                     <WrapPanel Margin="0,0,0,14" VerticalAlignment="Center">
-                        <TextBox Style="{StaticResource Champ}" Width="290" Margin="0,0,12,8" ToolTip="Commande, client ou téléphone" Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBox Style="{StaticResource Champ}" Width="290" Margin="0,0,12,8" ToolTip="Commande, client ou téléphone" Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Enter" Command="{Binding RechercherCommand}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
                         <ComboBox Style="{StaticResource Liste}" Width="190" Margin="0,0,12,8" SelectedValuePath="Tag" SelectedValue="{Binding FiltreEtape}">
                             <ComboBoxItem Content="Toutes les étapes" Tag="Toutes les étapes"/>
                             <ComboBoxItem Content="En attente" Tag="EN_ATTENTE"/>
@@ -115,7 +119,11 @@
                                 <TextBlock Text="Rechercher par numéro, client ou téléphone" Style="{StaticResource Etiquette}"/>
                                 <DockPanel>
                                     <Button Content="Rechercher" Command="{Binding RechercherCommand}" DockPanel.Dock="Right" Style="{StaticResource BoutonSecondaire}"/>
-                                    <TextBox Style="{StaticResource Champ}" Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <TextBox Style="{StaticResource Champ}" Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}">
+                                        <TextBox.InputBindings>
+                                            <KeyBinding Key="Enter" Command="{Binding RechercherCommand}"/>
+                                        </TextBox.InputBindings>
+                                    </TextBox>
                                 </DockPanel>
                                 <TextBlock Text="Commande à régler" Style="{StaticResource Etiquette}"/>
                                 <ComboBox Style="{StaticResource Liste}" ItemsSource="{Binding Commandes}" DisplayMemberPath="LibellePaiement" SelectedItem="{Binding Commande}"/>

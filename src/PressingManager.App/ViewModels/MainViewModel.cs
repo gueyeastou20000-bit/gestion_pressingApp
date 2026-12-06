@@ -153,6 +153,7 @@ public class MainViewModel : ViewModelBase
             "production" => new AtelierFinanceViewModel("production"),
             "paiements" => new AtelierFinanceViewModel("paiements"),
             "caisse" => new AtelierFinanceViewModel("caisse"),
+            "parametres" => new ParametresViewModel(),
             _ => new PlaceholderViewModel(item.Label)
         };
         Afficher(vue);

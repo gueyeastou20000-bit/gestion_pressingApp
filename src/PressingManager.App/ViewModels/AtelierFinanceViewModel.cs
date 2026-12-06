@@ -30,6 +30,7 @@ public sealed class AtelierFinanceViewModel : PageViewModel
     private PaiementResume? _paiement;
     private SessionCaisseInfo? _sessionCaisse;
     private readonly long? _commandeASelectionner;
+    private bool _selectionInitialeFaite;
 
     public int OngletInitial { get; }
 
@@ -207,16 +208,30 @@ public sealed class AtelierFinanceViewModel : PageViewModel
 
     private async Task ChargerCommandesAsync()
     {
+        var idConserve = Commande?.Id;   // avant le Clear, qui vide la sélection
         await ExecuterAsync(async () =>
         {
             var statut = FiltreEtape == "Toutes les étapes" ? null : FiltreEtape;
             var liste = await SessionApp.Commandes.RechercherAsync(Recherche, statut, limite: 200);
             Commandes.Clear();
             foreach (var commande in liste) Commandes.Add(commande);
-            if (_commandeASelectionner is { } id)
+
+            // La commande demandée à l'ouverture de l'écran n'est reprise qu'au premier chargement
+            var premiere = !_selectionInitialeFaite;
+            _selectionInitialeFaite = true;
+            var cible = premiere ? _commandeASelectionner : idConserve;
+            if (cible is { } id)
             {
                 Commande = Commandes.FirstOrDefault(c => c.Id == id);
-                if (Commande is null) AfficherErreur("Cette commande n'est pas accessible dans l'agence sélectionnée ou son solde est déjà réglé.");
+                if (Commande is null && premiere && _commandeASelectionner is not null)
+                    AfficherErreur("Cette commande n'est pas accessible dans l'agence sélectionnée ou son solde est déjà réglé.");
+            }
+            if (Commande is null && Commandes.Count == 1) Commande = Commandes[0];
+
+            if (!string.IsNullOrWhiteSpace(Recherche))
+            {
+                if (Commandes.Count == 0) AfficherInfo($"Aucune commande trouvée pour « {Recherche.Trim()} ».");
+                else if (Commandes.Count > 1) AfficherInfo($"{Commandes.Count} commandes trouvées : choisissez-en une dans la liste.");
             }
         });
     }
