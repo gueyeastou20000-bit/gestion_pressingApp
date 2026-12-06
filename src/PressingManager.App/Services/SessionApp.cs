@@ -1,4 +1,4 @@
-using Npgsql;
+﻿using Npgsql;
 using PressingManager.Core.Auth;
 using PressingManager.Core.Email;
 using PressingManager.Core.Securite;
@@ -12,7 +12,6 @@ using PressingManager.Infrastructure.Livraisons;
 using PressingManager.Infrastructure.Notifications;
 using PressingManager.Infrastructure.Organisation;
 using PressingManager.Infrastructure.Rapports;
-
 namespace PressingManager.App.Services;
 
 public static class SessionApp
@@ -25,7 +24,7 @@ public static class SessionApp
     public static IReadOnlySet<string> CodesPermissions { get; private set; } = new HashSet<string>();
 
     public static string NomComplet => Utilisateur?.FullName ?? "";
-    public static string AgenceLibelle => AgenceTravail is null ? "Toutes les agences" : $"{AgenceTravail.Code} – {AgenceTravail.Nom}";
+    public static string AgenceLibelle => AgenceTravail is null ? "Toutes les agences" : $"{AgenceTravail.Code} â€“ {AgenceTravail.Nom}";
     public static string Devise => AgenceTravail?.DeviseCode ?? "XAF";
 
     public static bool A(string codePermission) => CodesPermissions.Contains(codePermission);
@@ -33,6 +32,7 @@ public static class SessionApp
     private static ContexteSession? ContexteCourant() => Contexte;
 
     public static OrganisationDepot Organisation => new(Source, ContexteCourant);
+    public static ParametreDepot Parametres => new(Source, ContexteCourant);
     public static ClientDepot Clients => new(Source, ContexteCourant);
     public static CatalogueDepot Catalogue => new(Source, ContexteCourant);
     public static CommandeDepot Commandes => new(Source, ContexteCourant);
@@ -98,3 +98,4 @@ public static class SessionApp
         CodesPermissions = new HashSet<string>();
     }
 }
+

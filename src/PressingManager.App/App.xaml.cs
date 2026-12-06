@@ -25,6 +25,9 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        ThemeService.Demarrer();   // <-- LIGNE AJOUTÉE : charge le thème avant toute fenêtre
+
         var parametres = ConfigurationConnexion.Charger();
         if (parametres is null)
         {

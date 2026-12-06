@@ -17,7 +17,7 @@ AS $$
 DECLARE
     v_agence bigint := app_agence(); v_id bigint; v_devise varchar;
     v_delai integer; v_retrait timestamptz; v_ent bigint;
-    c commande%ROWTYPE; cl client%ROWTYPE; a agence%ROWTYPE;
+    r_cmd commande%ROWTYPE; r_cl client%ROWTYPE; r_ag agence%ROWTYPE;
     v_reste numeric;
 BEGIN
     IF v_agence IS NULL THEN RAISE EXCEPTION 'Choisissez d''abord votre agence de travail.'; END IF;
@@ -42,30 +42,30 @@ BEGIN
     RETURNING id INTO v_id;
     PERFORM commande_ajouter_lignes(v_id, p_lignes);
 
-    SELECT * INTO c FROM commande WHERE id = v_id;
-    SELECT * INTO cl FROM client WHERE id = c.client_id;
-    SELECT * INTO a FROM agence WHERE id = c.agence_id;
-    SELECT solde_restant INTO v_reste FROM v_commande_solde WHERE commande_id = c.id;
-    PERFORM email_mettre_en_file(c.entreprise_id, c.agence_id, 'COMMANDE_ENREGISTREE', cl.email,
-        trim(concat_ws(' ', cl.prenom, cl.nom)), c.id, cl.id, NULL,
+    SELECT * INTO r_cmd FROM commande WHERE id = v_id;
+    SELECT * INTO r_cl FROM client WHERE id = r_cmd.client_id;
+    SELECT * INTO r_ag FROM agence WHERE id = r_cmd.agence_id;
+    SELECT solde_restant INTO v_reste FROM v_commande_solde WHERE commande_id = r_cmd.id;
+    PERFORM email_mettre_en_file(r_cmd.entreprise_id, r_cmd.agence_id, 'COMMANDE_ENREGISTREE', r_cl.email,
+        trim(concat_ws(' ', r_cl.prenom, r_cl.nom)), r_cmd.id, r_cl.id, NULL,
         jsonb_build_object(
-            'numero', c.numero, 'entreprise', (SELECT nom FROM entreprise WHERE id = c.entreprise_id),
-            'agence', a.nom, 'agence_adresse', a.adresse, 'agence_telephone', a.telephone, 'agence_email', a.email,
-            'client', trim(concat_ws(' ', cl.prenom, cl.nom)), 'client_telephone', cl.telephone, 'client_email', cl.email,
-            'date_document', c.cree_le, 'date_depot', c.date_depot, 'date_retrait_prevue', c.date_retrait_prevue,
-            'devise', c.devise_code, 'sous_total', c.sous_total, 'remise', c.montant_remise,
-            'frais_livraison', 0, 'total', c.montant_total, 'deja_paye', 0, 'solde_restant', v_reste,
+            'numero', r_cmd.numero, 'entreprise', (SELECT nom FROM entreprise WHERE id = r_cmd.entreprise_id),
+            'agence', r_ag.nom, 'agence_adresse', r_ag.adresse, 'agence_telephone', r_ag.telephone, 'agence_email', r_ag.email,
+            'client', trim(concat_ws(' ', r_cl.prenom, r_cl.nom)), 'client_telephone', r_cl.telephone, 'client_email', r_cl.email,
+            'date_document', r_cmd.cree_le, 'date_depot', r_cmd.date_depot, 'date_retrait_prevue', r_cmd.date_retrait_prevue,
+            'devise', r_cmd.devise_code, 'sous_total', r_cmd.sous_total, 'remise', r_cmd.montant_remise,
+            'frais_livraison', 0, 'total', r_cmd.montant_total, 'deja_paye', 0, 'solde_restant', v_reste,
             'statut_document', 'À PAYER',
             'lignes', COALESCE((SELECT jsonb_agg(jsonb_build_object(
                 'designation', concat_ws(' — ', lc.designation_article, lc.designation_prestation),
                 'quantite', lc.quantite, 'prix_unitaire', lc.prix_unitaire,
                 'remise', lc.remise_ligne, 'total', lc.total_ligne
-            ) ORDER BY lc.id) FROM ligne_commande lc WHERE lc.commande_id = c.id), '[]'::jsonb),
+            ) ORDER BY lc.id) FROM ligne_commande lc WHERE lc.commande_id = r_cmd.id), '[]'::jsonb),
             'paiements', COALESCE((SELECT jsonb_agg(jsonb_build_object(
                 'date', p.date_paiement, 'moyen', mp.libelle, 'reference', p.reference_externe,
                 'montant', CASE WHEN p.type_operation = 'REMBOURSEMENT' THEN -p.montant ELSE p.montant END
             ) ORDER BY p.date_paiement, p.id)
-                FROM paiement p JOIN moyen_paiement mp ON mp.id = p.moyen_paiement_id WHERE p.commande_id = c.id), '[]'::jsonb)
+                FROM paiement p JOIN moyen_paiement mp ON mp.id = p.moyen_paiement_id WHERE p.commande_id = r_cmd.id), '[]'::jsonb)
         ));
     RETURN v_id;
 END $$;
@@ -131,7 +131,7 @@ BEGIN
     RETURN CASE WHEN v_mail IS NULL THEN v_code ELSE NULL END;
 END $$;
 
-CREATE FUNCTION public.livraison_email_confirmee() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.livraison_email_confirmee() RETURNS trigger
 LANGUAGE plpgsql
 AS $$
 DECLARE c commande%ROWTYPE; cl client%ROWTYPE; a agence%ROWTYPE; lv livreur%ROWTYPE;
@@ -170,6 +170,7 @@ BEGIN
     RETURN NEW;
 END $$;
 
+DROP TRIGGER IF EXISTS trg_livraison_email_confirmee ON public.livraison;
 CREATE TRIGGER trg_livraison_email_confirmee
     AFTER UPDATE OF statut ON public.livraison
     FOR EACH ROW WHEN (NEW.statut = 'LIVREE' AND OLD.statut IS DISTINCT FROM NEW.statut)

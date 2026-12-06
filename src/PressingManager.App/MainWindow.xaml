@@ -48,7 +48,9 @@
         <DataTemplate DataType="{x:Type vm:AtelierFinanceViewModel}">
             <views:AtelierFinanceView/>
         </DataTemplate>
-
+        <DataTemplate DataType="{x:Type vm:ParametresViewModel}">
+         <views:ParametresView/>
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:PlaceholderViewModel}">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                 <TextBlock Text="{Binding Title, Mode=OneWay}" FontSize="26" FontWeight="Bold"
