@@ -60,6 +60,6 @@ Gardez la clé : sans elle, le mot de passe enregistré en base est inutilisable
 
 
 
-le proprio et gerant devrait avoir une interface de gestion personnel les permettants d ajouter des personnes ou de gerer le personnel(changer leur droit leur role) le proprio pourrait lui en plus gerer des gerants ajouter comme supprimer mais le gerant c est le proprio qui le gere uniquement&#x20;
+le proprio et gerant devrait avoir une interface de gestion personnel les permettants d ajouter des personnes ou de gerer le personnel(changer leur droit leur role) le proprio pourrait lui en plus gerer des gerants ajouter comme supprimer mais le gerant c est le proprio qui le gere uniquement &#x20;
 
 tu remarqueras depuis la derniere fois l papli a evoluer donc prend sen contexte avant toute modificaiton

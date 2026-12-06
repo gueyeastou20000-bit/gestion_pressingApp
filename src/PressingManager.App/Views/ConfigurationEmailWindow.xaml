@@ -31,7 +31,9 @@
                             <ComboBoxItem Content="SSL/TLS — port 465" Tag="SSLTLS"/>
                         </ComboBox>
                         <TextBlock Text="Compte SMTP / adresse d’expédition" Style="{StaticResource Etiquette}"/>
-                        <TextBox x:Name="Identifiant" Style="{StaticResource Champ}"/>
+                        <TextBox x:Name="Identifiant" Style="{StaticResource Champ}" ToolTip="Adresse complète, par exemple nom@gmail.com"/>
+                        <TextBlock Text="Saisissez l’adresse complète du compte. Pour Gmail, créez un mot de passe d’application pour cette même adresse."
+                                   TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TexteSecondaire}" Margin="0,2,0,8"/>
                         <TextBlock Text="Mot de passe d’application" Style="{StaticResource Etiquette}"/>
                         <PasswordBox x:Name="MotDePasse" Height="36" Padding="9,7" BorderBrush="{StaticResource FieldBorderBrush}" BorderThickness="1"/>
                         <TextBlock Text="Nom affiché" Style="{StaticResource Etiquette}"/>
@@ -73,10 +75,15 @@
                 </Border>
             </StackPanel>
         </ScrollViewer>
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-            <Button Content="Fermer" Style="{StaticResource BoutonSecondaire}" Click="Fermer_Click"/>
-            <Button Content="Enregistrer la configuration" Style="{StaticResource BoutonPrincipal}" Click="Enregistrer_Click"/>
-            <Button Content="Enregistrer et tester" Style="{StaticResource BoutonPrincipal}" Click="Tester_Click"/>
-        </StackPanel>
+        <Grid Grid.Row="2" Margin="0,14,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <TextBlock x:Name="EtatOperation" VerticalAlignment="Center" TextWrapping="Wrap"
+                       Foreground="{StaticResource TexteSecondaire}" Margin="0,0,12,0"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="BoutonFermer" Content="Fermer" Style="{StaticResource BoutonSecondaire}" Click="Fermer_Click"/>
+                <Button x:Name="BoutonEnregistrer" Content="Enregistrer la configuration" Style="{StaticResource BoutonPrincipal}" Click="Enregistrer_Click"/>
+                <Button x:Name="BoutonTester" Content="Enregistrer et tester" Style="{StaticResource BoutonPrincipal}" Click="Tester_Click"/>
+            </StackPanel>
+        </Grid>
     </Grid>
 </Window>
