@@ -133,3 +133,9 @@
 **Sécurité** : aucune chaîne de connexion, clé e-mail ou mot de passe réel n’est écrit dans le dépôt ; les valeurs sont transmises uniquement au processus enfant en mémoire.
 
 **Validation à effectuer** : reconstruire l’application, ouvrir « Journal des e-mails », cliquer sur « Lancer EmailService », puis actualiser. Une ligne doit passer de `EN_ATTENTE` à `ENVOYE` ou `ECHEC`. En cas d’échec, le détail apparaît dans la colonne « Erreur » et dans le bandeau d’alerte. Aucun commit ni push n’a été effectué.
+
+## 2026-12-07 — Résolution du doublon de migration 017
+
+**Cause** : deux fichiers portaient le numéro `017` (`017_correctif_commande_creer_postgresql17.sql` et `017_gestion_gerants_proprietaire.sql`), provoquant une erreur sur `schema_version_pkey` lors de `database/installer_base.ps1`.
+
+**Correction** : renommage du correctif PostgreSQL 17 en `database/migrations/020_correctif_commande_creer_postgresql17.sql` avec enregistrement de la version `20` dans `schema_version`, et mise à jour de `database/LISEZ_MOI.md` et `LISEZ_MOI.md`.
