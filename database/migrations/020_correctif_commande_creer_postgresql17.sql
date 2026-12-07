@@ -69,4 +69,4 @@ END;
 $$;
 
 INSERT INTO public.schema_version (version, nom)
-VALUES (17, 'correctif commande_creer PostgreSQL 17');
+VALUES (20, 'correctif commande_creer PostgreSQL 17');

@@ -201,7 +201,7 @@ Il suppose que les données de démonstration sont chargées et termine par un `
 - **`schema_version` introuvable** : lancer l’installeur sans `-MigrationsSeulement` sur une base de développement neuve.
 - **`demo.proprio introuvable`** : charger la démo complète avec `installer_base.ps1 -AvecDemo`.
 - **Aucune zone ou tarif disponible** : exécuter `charger_donnees_demo_manuellement.ps1` ou `ajouter_livraisons_demo.sql`.
-- **Erreur `commande_creer` avec PostgreSQL 17** : appliquer les migrations avec `installer_base.ps1 -MigrationsSeulement`; la migration `017_correctif_commande_creer_postgresql17.sql` corrige ce cas.
+- **Erreur `commande_creer` avec PostgreSQL 17** : appliquer les migrations avec `installer_base.ps1 -MigrationsSeulement`; la migration `020_correctif_commande_creer_postgresql17.sql` corrige ce cas.
 - **Erreur NuGet** : vérifier la connexion réseau et relancer `dotnet restore`. Ne pas supprimer les fichiers source pour contourner l’erreur.
 - **Connexion applicative impossible** : vérifier le serveur PostgreSQL, la base `pressing`, le rôle utilisé et la configuration locale de connexion.
 

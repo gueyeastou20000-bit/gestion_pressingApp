@@ -27,12 +27,14 @@ Toutes les branches utilisent **la même base PostgreSQL**, décrite par les fic
 | `migrations/016_envoi_manuel_email_client.sql` | Ajoute l'envoi manuel de modèles d'e-mails |
 | `migrations/017_gestion_gerants_proprietaire.sql` | Réserve au propriétaire la gestion des comptes gérants et expose les rôles attribuables |
 | `migrations/018_reparer_fonctions_gestion_personnel.sql` | Réinstalle et vérifie les fonctions manquantes de gestion du personnel |
+| `migrations/019_parametres_entreprise.sql` | Enregistrement de l'entreprise (identité, devise, logo) et des paramètres métier |
+| `migrations/020_correctif_commande_creer_postgresql17.sql` | Correctif PostgreSQL 17 sur `commande_creer` (alias explicites) |
 | `tests/test_cloisonnement_et_droits.sql` | 21 contrôles automatiques (CV-12, EF-11, EF-150…) |
 | `tests/test_clients_commandes.sql` | 16 contrôles automatiques du Membre 3 |
 | `sauvegarde/` | Sauvegarde nocturne et restauration (voir `sauvegarde/LISEZ_MOI.md`) |
 | `installer_base.ps1` | Installe ou met à jour la base en une commande |
 
-Les numéros de migration jusqu'à **018 sont pris**. Le prochain est 019 : réservez-le dans le groupe avant d'écrire.
+Les numéros de migration jusqu'à **020 sont pris**. Le prochain est 021 : réservez-le dans le groupe avant d'écrire.
 
 ## Installer la base sur son PC
 
