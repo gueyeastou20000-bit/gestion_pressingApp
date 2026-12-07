@@ -8,6 +8,8 @@ using PressingManager.Infrastructure.Commandes;
 using PressingManager.Infrastructure.Data;
 using PressingManager.Infrastructure.Finance;
 using PressingManager.Infrastructure.Email;
+using PressingManager.Infrastructure.IA;
+using PressingManager.Infrastructure.Licences;
 using PressingManager.Infrastructure.Livraisons;
 using PressingManager.Infrastructure.Notifications;
 using PressingManager.Infrastructure.Organisation;
@@ -24,7 +26,7 @@ public static class SessionApp
     public static IReadOnlySet<string> CodesPermissions { get; private set; } = new HashSet<string>();
 
     public static string NomComplet => Utilisateur?.FullName ?? "";
-    public static string AgenceLibelle => AgenceTravail is null ? "Toutes les agences" : $"{AgenceTravail.Code} â€“ {AgenceTravail.Nom}";
+    public static string AgenceLibelle => AgenceTravail is null ? "Toutes les agences" : $"{AgenceTravail.Code} – {AgenceTravail.Nom}";
     public static string Devise => AgenceTravail?.DeviseCode ?? "XAF";
 
     public static bool A(string codePermission) => CodesPermissions.Contains(codePermission);
@@ -46,6 +48,11 @@ public static class SessionApp
         : CoffreSecretsEmail.ObtenirOuCreerCleBase64();
     public static PostgresConfigurationSmtpRepository ConfigurationEmail => new(Source,
         ProtecteurSecretAesGcm.DepuisBase64(CleEmailBase64), ContexteCourant);
+    public static LicenceDepot Licences => new(Source, ContexteCourant);
+    public static ConfigurationIaDepot ConfigurationIa => new(Source,
+        ProtecteurSecretAesGcm.DepuisBase64(CleEmailBase64), ContexteCourant);
+    public static AssistantOrchestrateur CreerAssistant() => new(
+        Source, ContexteCourant, A, ProtecteurSecretAesGcm.DepuisBase64(CleEmailBase64));
 
     public static void Ouvrir(UserSession utilisateur)
     {

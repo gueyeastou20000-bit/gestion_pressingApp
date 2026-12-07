@@ -126,6 +126,7 @@ public class MainViewModel : ViewModelBase
         if (SessionApp.A(Permissions.RapportAgence) || SessionApp.A(Permissions.RapportConsolide) ||
             SessionApp.A(Permissions.RapportExporter)) items.Add(new("rapports", "Rapports"));
         if (SessionApp.A(Permissions.UtilisateurGerer)) items.Add(new("personnel", "Personnel"));
+        if (SessionApp.Contexte?.EntrepriseId is not null) items.Add(new("assistant", "Assistant IA"));
         // Paramètres : toujours visible. Les catégories Apparence et Sécurité concernent tout le monde ;
         // les autres (Entreprise, Règles, Agences, Employés) ne s'affichent que selon les droits.
         items.Add(new("parametres", "Paramètres"));
@@ -155,6 +156,7 @@ public class MainViewModel : ViewModelBase
             "caisse" => new AtelierFinanceViewModel("caisse"),
             "parametres" => new ParametresViewModel(),
             "personnel" => new GestionPersonnelViewModel(),
+            "assistant" => new AssistantIaViewModel(),
             _ => new PlaceholderViewModel(item.Label)
         };
         Afficher(vue);

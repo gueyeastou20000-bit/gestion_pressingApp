@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using PressingManager.App.Common;
 using PressingManager.App.Services;
+using PressingManager.Core.Licences;
 using PressingManager.Core.Securite;
 using PressingManager.Infrastructure.Organisation;
 
@@ -12,6 +13,7 @@ public sealed class GestionPersonnelViewModel : PageViewModel
     private Employe? _selection;
     private Role? _roleAAttribuer;
     private RoleEmploye? _roleSelectionne;
+    private StatutLicence _licence = StatutLicence.DefautEssai(SessionApp.Contexte?.EntrepriseId ?? 0);
     private bool _proprietaire;
     private bool _selectionEstGerant;
     private bool _migrationPersonnelDisponible = true;
@@ -115,6 +117,11 @@ public sealed class GestionPersonnelViewModel : PageViewModel
     public string ActionActifLibelle => EmployeSelectionne?.Actif == true ? "Désactiver le compte" : "Réactiver le compte";
     public string EtatSelection => EmployeSelectionne?.Actif == true ? "Compte actif" : "Compte désactivé";
 
+    public string ResumeLicenceEmployes => $"Licence {_licence.TypeLicence} · {_licence.ResumeEmployes}";
+    public bool PeutAjouterEmploye => ReglesLicence.VerifierCreationEmploye(_licence).Autorise;
+    public string MessageLimiteLicence => ReglesLicence.VerifierCreationEmploye(_licence).Raison ?? "";
+    public bool ALimiteLicenceAtteinte => !PeutAjouterEmploye;
+
     public string Login { get => _login; set => SetProperty(ref _login, value); }
     public string Nom { get => _nom; set => SetProperty(ref _nom, value); }
     public string Prenom { get => _prenom; set => SetProperty(ref _prenom, value); }
@@ -184,8 +191,22 @@ public sealed class GestionPersonnelViewModel : PageViewModel
             EmployeSelectionne = Employes.FirstOrDefault(e => e.UtilisateurId == selectionId)
                 ?? Employes.FirstOrDefault();
             RecalculerRolesDisponibles();
+            await ActualiserLicenceAsync();
             if (!MigrationPersonnelDisponible) Erreur = null;
         });
+    }
+
+    private async Task ActualiserLicenceAsync()
+    {
+        try
+        {
+            _licence = await SessionApp.Licences.LireStatutCourantAsync();
+            OnPropertyChanged(nameof(ResumeLicenceEmployes));
+            OnPropertyChanged(nameof(PeutAjouterEmploye));
+            OnPropertyChanged(nameof(MessageLimiteLicence));
+            OnPropertyChanged(nameof(ALimiteLicenceAtteinte));
+        }
+        catch { }
     }
 
     private async Task ChargerRolesEmployeAsync(Employe employe)
@@ -217,6 +238,13 @@ public sealed class GestionPersonnelViewModel : PageViewModel
 
     private async Task CreerEmployeAsync()
     {
+        await ActualiserLicenceAsync();
+        var verifLicence = ReglesLicence.VerifierCreationEmploye(_licence);
+        if (!verifLicence.Autorise)
+        {
+            AfficherErreur(verifLicence.Raison!);
+            return;
+        }
         if (AgenceSelectionnee is not { } agence || RoleAAttribuer is not { } role)
         {
             AfficherErreur("Choisissez une agence et un rôle pour le nouveau compte.");
@@ -270,6 +298,16 @@ public sealed class GestionPersonnelViewModel : PageViewModel
     {
         if (EmployeSelectionne is not { } employe || !PeutDesactiverSelection) return;
         var actif = !employe.Actif;
+        if (actif)
+        {
+            await ActualiserLicenceAsync();
+            var verif = ReglesLicence.VerifierCreationEmploye(_licence);
+            if (!verif.Autorise)
+            {
+                AfficherErreur(verif.Raison!);
+                return;
+            }
+        }
         await ExecuterAsync(async () =>
         {
             await SessionApp.Organisation.ActiverEmployeAsync(employe.UtilisateurId, actif);

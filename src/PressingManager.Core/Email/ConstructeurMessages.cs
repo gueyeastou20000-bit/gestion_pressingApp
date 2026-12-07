@@ -118,6 +118,13 @@ public sealed class ConstructeurMessages
                 corps.Titre(objet);
                 corps.Paragraphe(Requis(d, "message"));
                 break;
+            case TypesEmail.MessageAssistant:
+            case TypesEmail.RelanceProgrammee:
+                objet = Requis(d, "objet");
+                corps.Titre(objet);
+                corps.Paragraphe(Requis(d, "message"));
+                if (d.Texte("numero") is { } numCmd) corps.Detail("Commande associée", numCmd);
+                break;
             default:
                 throw new InvalidOperationException($"Type d’e-mail inconnu : {email.TypeEmail}");
         }

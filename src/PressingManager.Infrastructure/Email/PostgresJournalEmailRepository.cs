@@ -39,4 +39,13 @@ public sealed class PostgresJournalEmailRepository : DepotBase, IJournalEmailRep
     public Task ReporterAsync(long id, int minutes, string raison, CancellationToken ct = default) =>
         ExecuterAsync("SELECT email_reporter(@id, @minutes, @raison)", ct,
             ("id", id), ("minutes", minutes), ("raison", raison));
+
+    public Task<long> ProgrammerAsync(long clientId, DateTimeOffset dateEnvoi, string objet, string message,
+        string typeEmail = TypesEmail.MessageAssistant, long? commandeId = null, CancellationToken ct = default) =>
+        ValeurAsync<long>(
+            "SELECT email_programmer(@c::bigint, @d::timestamptz, @o::text, @m::text, @t::text, @cmd::bigint)",
+            ct, ("c", clientId), ("d", dateEnvoi), ("o", objet), ("m", message), ("t", typeEmail), ("cmd", commandeId));
+
+    public Task AnnulerProgrammeAsync(long id, CancellationToken ct = default) =>
+        ExecuterAsync("SELECT email_annuler_programme(@id::bigint)", ct, ("id", id));
 }
