@@ -15,6 +15,8 @@ public static class TypesEmail
     public const string Remboursement = "REMBOURSEMENT";
     public const string RapportCommande = "RAPPORT_COMMANDE";
     public const string MessagePromotion = "MESSAGE_PROMOTION";
+    public const string MessageAssistant = "MESSAGE_ASSISTANT";
+    public const string RelanceProgrammee = "RELANCE_PROGRAMMEE";
 }
 
 public enum SecuriteSmtp
