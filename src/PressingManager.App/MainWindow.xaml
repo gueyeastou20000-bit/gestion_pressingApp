@@ -54,6 +54,9 @@
         <DataTemplate DataType="{x:Type vm:GestionPersonnelViewModel}">
             <views:GestionPersonnelView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AssistantIaViewModel}">
+            <views:AssistantIaView/>
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:PlaceholderViewModel}">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                 <TextBlock Text="{Binding Title, Mode=OneWay}" FontSize="26" FontWeight="Bold"
