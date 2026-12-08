@@ -385,7 +385,7 @@
                         <Border Style="{StaticResource Carte}" Margin="0,16,0,0">
                             <StackPanel>
                                 <TextBlock Text="IA en ligne (Google Gemini)" Style="{StaticResource TitreSection}"/>
-                                <TextBlock Text="Modèle Gemini (ex. gemini-2.5-flash)" Style="{StaticResource Etiquette}"/>
+                                <TextBlock Text="Modèle Gemini (ex. gemini-3.5-flash-lite)" Style="{StaticResource Etiquette}"/>
                                 <TextBox Style="{StaticResource Champ}" Text="{Binding IaModeleGemini, UpdateSourceTrigger=PropertyChanged}"/>
                                 <TextBlock Text="Clé API Google Gemini (chiffrée AES-GCM en base)" Style="{StaticResource Etiquette}"/>
                                 <TextBox Style="{StaticResource Champ}" Text="{Binding IaCleApiGemini, UpdateSourceTrigger=PropertyChanged}"/>

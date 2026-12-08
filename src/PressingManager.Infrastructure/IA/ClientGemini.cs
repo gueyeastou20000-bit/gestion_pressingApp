@@ -39,7 +39,8 @@ public sealed class ClientGemini : IClientIa
 
         var chrono = Stopwatch.StartNew();
         var modele = string.IsNullOrWhiteSpace(requete.Configuration.ModeleGemini)
-            ? "gemini-2.5-flash"
+            || requete.Configuration.ModeleGemini.Trim().Contains("gemini-2.5-flash", StringComparison.OrdinalIgnoreCase)
+            ? ConfigurationIa.ModeleGeminiDefaut
             : requete.Configuration.ModeleGemini.Trim();
 
         var endpoint = $"https://generativelanguage.googleapis.com/v1beta/models/{Uri.EscapeDataString(modele)}:generateContent";
@@ -57,7 +58,8 @@ public sealed class ClientGemini : IClientIa
         }
         contents.Add(new GeminiContent("user", new[] { new GeminiPart(requete.QuestionUtilisateur) }));
 
-        var thinkingCfg = !requete.Configuration.ThinkingActif && modele.Contains("2.5", StringComparison.OrdinalIgnoreCase)
+        var thinkingCfg = !requete.Configuration.ThinkingActif
+            && modele.Contains("flash", StringComparison.OrdinalIgnoreCase)
             ? new GeminiThinkingConfig(0)
             : null;
 
