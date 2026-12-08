@@ -3,5 +3,7 @@
     <Project Path="src/PressingManager.App/PressingManager.App.csproj" />
     <Project Path="src/PressingManager.Core/PressingManager.Core.csproj" />
     <Project Path="src/PressingManager.Infrastructure/PressingManager.Infrastructure.csproj" />
+    <Project Path="src/PressingManager.Tests/PressingManager.Tests.csproj" />
+    <Project Path="src/PressingManager.EmailService/PressingManager.EmailService.csproj" />
   </Folder>
 </Solution>

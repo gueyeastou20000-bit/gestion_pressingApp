@@ -1,0 +1,89 @@
+<Window x:Class="PressingManager.App.Views.ConfigurationEmailWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Configuration e-mail" Width="760" Height="760" MinWidth="680" MinHeight="620"
+        WindowStartupLocation="CenterOwner" Background="{StaticResource Fond}" FontFamily="Segoe UI">
+    <Grid Margin="24">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <StackPanel Margin="0,0,0,14">
+            <TextBlock Text="E-mail de l’entreprise" Style="{StaticResource TitrePage}"/>
+            <TextBlock Text="Configurez l’envoi des reçus, avis de commande et messages de service." Style="{StaticResource SousTitrePage}"/>
+        </StackPanel>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Border Style="{StaticResource Carte}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Serveur d’envoi" Style="{StaticResource TitreSection}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Serveur SMTP" Style="{StaticResource Etiquette}"/>
+                                <TextBox x:Name="Hote" Style="{StaticResource Champ}" Text="smtp.gmail.com"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Port" Style="{StaticResource Etiquette}"/>
+                                <TextBox x:Name="Port" Style="{StaticResource Champ}" Text="587"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="Sécurité" Style="{StaticResource Etiquette}"/>
+                        <ComboBox x:Name="Securite" Style="{StaticResource Liste}">
+                            <ComboBoxItem Content="STARTTLS — port 587" Tag="STARTTLS"/>
+                            <ComboBoxItem Content="SSL/TLS — port 465" Tag="SSLTLS"/>
+                        </ComboBox>
+                        <TextBlock Text="Compte SMTP / adresse d’expédition" Style="{StaticResource Etiquette}"/>
+                        <TextBox x:Name="Identifiant" Style="{StaticResource Champ}" ToolTip="Adresse complète, par exemple nom@gmail.com"/>
+                        <TextBlock Text="Saisissez l’adresse complète du compte. Pour Gmail, créez un mot de passe d’application pour cette même adresse."
+                                   TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TexteSecondaire}" Margin="0,2,0,8"/>
+                        <TextBlock Text="Mot de passe d’application" Style="{StaticResource Etiquette}"/>
+                        <PasswordBox x:Name="MotDePasse" Height="36" Padding="9,7" BorderBrush="{StaticResource FieldBorderBrush}" BorderThickness="1"/>
+                        <TextBlock Text="Nom affiché" Style="{StaticResource Etiquette}"/>
+                        <TextBox x:Name="NomExpediteur" Style="{StaticResource Champ}" Text="KING PRESSING"/>
+                        <TextBlock Text="Adresse de réponse (facultative)" Style="{StaticResource Etiquette}"/>
+                        <TextBox x:Name="AdresseReponse" Style="{StaticResource Champ}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Carte}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Identité visuelle des e-mails" Style="{StaticResource TitreSection}"/>
+                        <TextBlock Text="Logo PNG ou JPG, 500 Ko maximum. Le logo apparaîtra dans l’en-tête des messages." Style="{StaticResource SousTitrePage}" Margin="0,0,0,10"/>
+                        <DockPanel>
+                            <Border Width="86" Height="64" CornerRadius="10" Background="{StaticResource Fond}" BorderBrush="{StaticResource BordCarte}" BorderThickness="1" Margin="0,0,12,0">
+                                <Image x:Name="LogoPreview" Stretch="Uniform" Margin="5"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <Button x:Name="ChoisirLogo" Content="Choisir une image" Style="{StaticResource BoutonSecondaire}" Click="ChoisirLogo_Click" HorizontalAlignment="Left"/>
+                                <TextBlock x:Name="LogoNom" Text="Aucun logo sélectionné" Style="{StaticResource SousTitrePage}"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <TextBlock Text="Pour afficher cette image à côté de l’expéditeur dans Gmail, définissez-la également comme photo du compte Gmail d’envoi."
+                                   TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TexteSecondaire}" Margin="0,12,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Carte}">
+                    <StackPanel>
+                        <TextBlock Text="Test d’envoi" Style="{StaticResource TitreSection}"/>
+                        <TextBlock Text="Limite maximale de messages envoyés par heure" Style="{StaticResource Etiquette}"/>
+                        <TextBox x:Name="Limite" Style="{StaticResource Champ}" Text="100"/>
+                        <TextBlock Text="Envoyer un message de test à" Style="{StaticResource Etiquette}"/>
+                        <TextBox x:Name="DestinataireTest" Style="{StaticResource Champ}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource BandeauErreur}" Margin="0,14,0,0">
+                    <TextBlock x:Name="Info" TextWrapping="Wrap" Foreground="{StaticResource TexteSecondaire}"/>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+        <Grid Grid.Row="2" Margin="0,14,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <TextBlock x:Name="EtatOperation" VerticalAlignment="Center" TextWrapping="Wrap"
+                       Foreground="{StaticResource TexteSecondaire}" Margin="0,0,12,0"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="BoutonFermer" Content="Fermer" Style="{StaticResource BoutonSecondaire}" Click="Fermer_Click"/>
+                <Button x:Name="BoutonEnregistrer" Content="Enregistrer la configuration" Style="{StaticResource BoutonPrincipal}" Click="Enregistrer_Click"/>
+                <Button x:Name="BoutonTester" Content="Enregistrer et tester" Style="{StaticResource BoutonPrincipal}" Click="Tester_Click"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
