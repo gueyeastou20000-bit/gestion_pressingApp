@@ -174,7 +174,7 @@ public sealed class ParametresViewModel : PageViewModel
     private ChoixModeIa _iaModeChoisi;
     private string _iaOllamaUrl = "http://localhost:11434";
     private string _iaModeleLocal = "qwen3.5:2b-q4_K_M";
-    private string _iaModeleGemini = "gemini-2.5-flash";
+    private string _iaModeleGemini = ConfigurationIa.ModeleGeminiDefaut;
     private string _iaCleApiGemini = "";
     private bool _iaThinkingActif;
     private int _iaLimiteContexte = 25000;
@@ -502,7 +502,7 @@ public sealed class ParametresViewModel : PageViewModel
             Mode: IaModeChoisi.Mode,
             OllamaUrl: string.IsNullOrWhiteSpace(IaOllamaUrl) ? "http://localhost:11434" : IaOllamaUrl.Trim(),
             ModeleLocal: string.IsNullOrWhiteSpace(IaModeleLocal) ? "qwen3.5:2b-q4_K_M" : IaModeleLocal.Trim(),
-            ModeleGemini: string.IsNullOrWhiteSpace(IaModeleGemini) ? "gemini-2.5-flash" : IaModeleGemini.Trim(),
+            ModeleGemini: string.IsNullOrWhiteSpace(IaModeleGemini) ? ConfigurationIa.ModeleGeminiDefaut : IaModeleGemini.Trim(),
             CleApiGemini: string.IsNullOrWhiteSpace(IaCleApiGemini) ? null : IaCleApiGemini.Trim(),
             ThinkingActif: IaThinkingActif,
             LimiteContexte: Math.Clamp(IaLimiteContexte, ReglesLicence.ContexteMin, ReglesLicence.ContexteMax),

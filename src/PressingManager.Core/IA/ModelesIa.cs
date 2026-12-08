@@ -22,12 +22,13 @@ public sealed record ConfigurationIa(
     ModeFournisseurIa Mode = ModeFournisseurIa.Auto,
     string OllamaUrl = "http://localhost:11434",
     string ModeleLocal = "qwen3.5:2b-q4_K_M",
-    string ModeleGemini = "gemini-2.5-flash",
+    string ModeleGemini = "gemini-3.5-flash-lite",
     string? CleApiGemini = null,
     bool ThinkingActif = false,
     int LimiteContexte = 25000,
     double Temperature = 0.25)
 {
+    public const string ModeleGeminiDefaut = "gemini-3.5-flash-lite";
     public int ContexteBorne => Math.Clamp(LimiteContexte, 25000, 40000);
 }
 

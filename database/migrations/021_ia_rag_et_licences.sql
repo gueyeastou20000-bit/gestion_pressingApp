@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS public.ia_configuration (
     mode_fournisseur character varying(20) NOT NULL DEFAULT 'AUTO',
     ollama_url character varying(255) NOT NULL DEFAULT 'http://localhost:11434',
     modele_local character varying(120) NOT NULL DEFAULT 'qwen3.5:2b-q4_K_M',
-    modele_gemini character varying(120) NOT NULL DEFAULT 'gemini-2.5-flash',
+    modele_gemini character varying(120) NOT NULL DEFAULT 'gemini-3.5-flash-lite',
     cle_gemini_chiffree text,
     thinking_actif boolean NOT NULL DEFAULT false,
     limite_contexte integer NOT NULL DEFAULT 25000,
@@ -424,6 +424,7 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path TO 'public', 'pg_temp'
 AS $$
+#variable_conflict use_column
 DECLARE
     v_ent bigint := app_entreprise();
     v_user bigint := app_utilisateur();
@@ -528,7 +529,7 @@ BEGIN
     ) VALUES (
         v_ent, v_mode, COALESCE(NULLIF(btrim(p_ollama_url), ''), 'http://localhost:11434'),
         COALESCE(NULLIF(btrim(p_modele_local), ''), 'qwen3.5:2b-q4_K_M'),
-        COALESCE(NULLIF(btrim(p_modele_gemini), ''), 'gemini-2.5-flash'),
+        COALESCE(NULLIF(btrim(p_modele_gemini), ''), 'gemini-3.5-flash-lite'),
         p_cle_gemini_chiffree, COALESCE(p_thinking_actif, false), v_ctx,
         LEAST(GREATEST(COALESCE(p_temperature, 0.25), 0.00), 1.00),
         app_utilisateur(), now()
