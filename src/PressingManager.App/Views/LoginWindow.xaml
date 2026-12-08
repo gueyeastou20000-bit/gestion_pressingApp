@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="KING PRESSING - Connexion"
-        Width="940" Height="600"
+        Width="940" Height="640"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="True"
         Background="{StaticResource TransparentBrush}" ResizeMode="NoResize"
@@ -10,6 +10,36 @@
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- Boutons de choix : Employé / Propriétaire -->
+        <Style x:Key="ChoixRole" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Fond" CornerRadius="10" Padding="0,10" BorderThickness="2"
+                                BorderBrush="{StaticResource MutedBrush}" Background="{StaticResource Surface}">
+                            <ContentPresenter HorizontalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Fond" Property="BorderBrush">
+                                    <Setter.Value>
+                                        <SolidColorBrush Color="{StaticResource OrangeColor}"/>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Fond" Property="Opacity" Value="0.75"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
         <!-- Secousse du formulaire quand la connexion échoue -->
         <Storyboard x:Key="ShakeStoryboard">
@@ -43,7 +73,7 @@
     </Window.Triggers>
 
     <Grid>
-        <!-- Ombre portée (séparée du contenu pour garder les animations fluides) -->
+        <!-- Ombre portée -->
         <Border Margin="20" CornerRadius="20" Background="{StaticResource Surface}">
             <Border.Effect>
                 <DropShadowEffect BlurRadius="30" ShadowDepth="0" Opacity="0.35" Color="{StaticResource NavyDarkColor}"/>
@@ -56,7 +86,7 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- ================= PANNEAU GAUCHE : l'univers du pressing ================= -->
+            <!-- ================= PANNEAU GAUCHE ================= -->
             <Border Grid.Column="0" CornerRadius="20,0,0,20"
                     MouseLeftButtonDown="DragZone_MouseLeftButtonDown">
                 <Border.Background>
@@ -68,7 +98,6 @@
                 </Border.Background>
 
                 <Grid>
-                    <!-- Bulles de savon qui montent -->
                     <Canvas ClipToBounds="True" IsHitTestVisible="False">
                         <Ellipse x:Name="B1" Width="60" Height="60" Canvas.Left="40"  Canvas.Top="640" Stroke="{StaticResource WhiteOutlineMid}" StrokeThickness="2" Fill="{StaticResource WhiteBubble}"/>
                         <Ellipse x:Name="B2" Width="28" Height="28" Canvas.Left="250" Canvas.Top="640" Stroke="{StaticResource WhiteOutlineMid}" StrokeThickness="2" Fill="{StaticResource WhiteBubble}"/>
@@ -79,9 +108,7 @@
                     </Canvas>
 
                     <StackPanel VerticalAlignment="Center" Margin="44,0,36,0">
-                        <!-- Logo KING PRESSING -->
-                        <Image Width="256" Height="156" HorizontalAlignment="Left"
-							   Margin="-40,0,0,0"
+                        <Image Width="256" Height="156" HorizontalAlignment="Left" Margin="-40,0,0,0"
                                Source="pack://application:,,,/PressingManager.App;component/Assets/Brand/KING.png"
                                Stretch="Uniform"/>
 
@@ -112,7 +139,6 @@
 
             <!-- ================= PANNEAU DROIT : le formulaire ================= -->
             <Grid Grid.Column="1">
-                <!-- Zone pour déplacer la fenêtre -->
                 <Border Height="46" VerticalAlignment="Top" Background="{StaticResource TransparentBrush}"
                         MouseLeftButtonDown="DragZone_MouseLeftButtonDown"/>
 
@@ -127,8 +153,18 @@
                     </StackPanel.RenderTransform>
 
                     <TextBlock Text="Connexion" FontSize="30" FontWeight="Bold" Foreground="{StaticResource InkBrush}"/>
-                    <TextBlock Text="Entrez vos identifiants pour accéder à votre espace."
-                               FontSize="14" Foreground="{StaticResource MutedBrush}" Margin="0,6,0,24" TextWrapping="Wrap"/>
+                    <TextBlock Text="Choisissez votre profil, puis entrez vos identifiants."
+                               FontSize="14" Foreground="{StaticResource MutedBrush}" Margin="0,6,0,20" TextWrapping="Wrap"/>
+
+                    <!-- Choix du profil -->
+                    <UniformGrid Columns="2" Margin="0,0,0,16">
+                        <RadioButton Content="Employé" GroupName="Profil" Margin="0,0,6,0"
+                                     Style="{StaticResource ChoixRole}"
+                                     IsChecked="{Binding EstEmploye}"/>
+                        <RadioButton Content="Propriétaire" GroupName="Profil" Margin="6,0,0,0"
+                                     Style="{StaticResource ChoixRole}"
+                                     IsChecked="{Binding EstProprietaire}"/>
+                    </UniformGrid>
 
                     <!-- Message d'erreur -->
                     <Border Background="{StaticResource DangerBgBrush}" BorderBrush="{StaticResource DangerBorder}" BorderThickness="1"
@@ -203,6 +239,12 @@
                     <TextBlock Margin="0,20,0,0" FontSize="12.5" Foreground="{StaticResource MutedBrush}"
                                TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center"
                                Text="Mot de passe oublié ? Contactez votre administrateur."/>
+
+                    <!-- Adresse du serveur de base de données -->
+                    <Button Content="Configurer l'adresse du serveur" Margin="0,10,0,0"
+                            Background="Transparent" BorderThickness="0" Cursor="Hand"
+                            Foreground="{StaticResource InkBrush}" HorizontalAlignment="Center"
+                            Click="Serveur_Click"/>
                 </StackPanel>
             </Grid>
         </Grid>
