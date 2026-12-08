@@ -18,6 +18,7 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path TO 'public', 'pg_temp'
 AS $$
+#variable_conflict use_column
 DECLARE
     v_ent bigint := app_entreprise();
     v_user bigint := app_utilisateur();
