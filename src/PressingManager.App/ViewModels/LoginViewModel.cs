@@ -13,6 +13,7 @@ public class LoginViewModel : ViewModelBase
     private string _password = string.Empty;
     private string? _errorMessage;
     private bool _isBusy;
+    private bool _estProprietaire;
 
     public LoginViewModel(IAuthService auth)
     {
@@ -20,10 +21,10 @@ public class LoginViewModel : ViewModelBase
         LoginCommand = new RelayCommand(LoginAsync, CanLogin);
     }
 
-    /// <summary>Déclenché quand la connexion réussit.</summary>
-    public event Action<UserSession>? LoginSucceeded;
+    /// <summary>Profil choisi à la dernière connexion, vérifié par MainWindow.</summary>
+    public static bool ProprietaireChoisi { get; private set; }
 
-    /// <summary>Déclenché quand la connexion échoue (la fenêtre vide le mot de passe et secoue le formulaire).</summary>
+    public event Action<UserSession>? LoginSucceeded;
     public event Action? LoginFailed;
 
     public string UserName
@@ -36,6 +37,22 @@ public class LoginViewModel : ViewModelBase
     {
         get => _password;
         set => SetProperty(ref _password, value);
+    }
+
+    public bool EstProprietaire
+    {
+        get => _estProprietaire;
+        set
+        {
+            if (SetProperty(ref _estProprietaire, value))
+                OnPropertyChanged(nameof(EstEmploye));
+        }
+    }
+
+    public bool EstEmploye
+    {
+        get => !EstProprietaire;
+        set { if (value) EstProprietaire = false; }
     }
 
     public string? ErrorMessage
@@ -77,6 +94,7 @@ public class LoginViewModel : ViewModelBase
 
             if (result.Status == AuthStatus.Success && result.Session is not null)
             {
+                ProprietaireChoisi = EstProprietaire;
                 LoginSucceeded?.Invoke(result.Session);
                 return;
             }
