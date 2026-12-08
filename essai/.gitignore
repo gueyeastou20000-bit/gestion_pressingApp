@@ -1,0 +1,19 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+Thumbs.db
+.DS_Store
+*.tmp
+*.log
+
+# Sauvegardes binaires de PostgreSQL : on partage le schéma en SQL (dossier database/), jamais un dump
+*.backup
+*.dump
+*.bak
+
+# Fichiers locaux de configuration contenant des mots de passe
+appsettings.Local.json
+*.env
+.env*
