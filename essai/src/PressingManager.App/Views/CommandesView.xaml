@@ -1,0 +1,172 @@
+<UserControl x:Class="PressingManager.App.Views.CommandesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <Border Style="{StaticResource BandeauErreur}" Visibility="{Binding AErreur, Converter={StaticResource VisibleSi}}">
+                <TextBlock Text="{Binding Erreur}" Foreground="{StaticResource Rouge}" TextWrapping="Wrap"/>
+            </Border>
+            <Border Style="{StaticResource BandeauSucces}" Visibility="{Binding AInfo, Converter={StaticResource VisibleSi}}">
+                <TextBlock Text="{Binding Info}" Foreground="{StaticResource Vert}" TextWrapping="Wrap"/>
+            </Border>
+        </StackPanel>
+
+        <!-- ================= LISTE DES COMMANDES ================= -->
+        <Grid Grid.Row="1" Visibility="{Binding EnListe, Converter={StaticResource VisibleSi}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Commandes" Style="{StaticResource TitrePage}"/>
+                    <TextBlock Text="Recherchez par numéro de commande, nom, téléphone ou numéro client." Style="{StaticResource SousTitrePage}"/>
+                </StackPanel>
+                <Button HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource BoutonPrincipal}"
+                        Content="+ Nouvelle commande" Command="{Binding NouvelleCommandeCommand}"/>
+            </Grid>
+
+            <Border Grid.Row="1" Style="{StaticResource Carte}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="200"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Style="{StaticResource Champ}" Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}"/>
+                        <ComboBox Grid.Column="2" Style="{StaticResource Liste}" ItemsSource="{Binding Filtres}"
+                                  SelectedItem="{Binding Filtre}" DisplayMemberPath="Libelle"/>
+                        <Button Grid.Column="3" Margin="10,0,0,0" Style="{StaticResource BoutonSecondaire}" Content="Actualiser"
+                                Command="{Binding ActualiserCommand}"/>
+                    </Grid>
+                    <TextBlock Grid.Row="1" Text="{Binding ResumeListe}" Style="{StaticResource Etiquette}" Margin="0,8,0,8"/>
+                    <DataGrid Grid.Row="2" Style="{StaticResource Tableau}" ItemsSource="{Binding Resultats}"
+                              SelectedItem="{Binding Selection, Mode=TwoWay}" Cursor="Hand">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="N° commande" Binding="{Binding Numero, Mode=OneWay}" Width="170"/>
+                            <DataGridTextColumn Header="Client" Binding="{Binding Client, Mode=OneWay}" Width="*"/>
+                            <DataGridTextColumn Header="Téléphone" Binding="{Binding Telephone, Mode=OneWay}" Width="130"/>
+                            <DataGridTextColumn Header="Statut" Binding="{Binding StatutLibelle, Mode=OneWay}" Width="160"/>
+                            <DataGridTextColumn Header="Déposée le" Binding="{Binding DateDepot, Mode=OneWay, StringFormat={}{0:dd/MM/yyyy}}" Width="100"/>
+                            <DataGridTextColumn Header="Retrait prévu" Binding="{Binding DateRetraitPrevue, Mode=OneWay, StringFormat={}{0:dd/MM/yyyy}}" Width="100"/>
+                            <DataGridTextColumn Header="Total" Binding="{Binding MontantTotal, Mode=OneWay, StringFormat={}{0:N0}}" Width="90"/>
+                            <DataGridTextColumn Header="Reste" Binding="{Binding SoldeRestant, Mode=OneWay, StringFormat={}{0:N0}}" Width="90"/>
+                            <DataGridCheckBoxColumn Header="Retard" Binding="{Binding EnRetard, Mode=OneWay}" Width="60"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ================= DÉTAIL D'UNE COMMANDE (page principale) ================= -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="{Binding EnDetail, Converter={StaticResource VisibleSi}}">
+            <StackPanel>
+                <Button HorizontalAlignment="Left" Style="{StaticResource BoutonLien}" Content="← Retour à la liste des commandes"
+                        Command="{Binding RetourCommand}" Margin="0,0,0,8"/>
+
+                <Grid Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Detail.Numero}" Style="{StaticResource TitrePage}"/>
+                        <TextBlock Text="{Binding StatutLibelle}" Margin="0,2,0,0" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource Turquoise}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <TextBlock Text="{Binding ClientDetail}" Foreground="{StaticResource TexteDiscret}" VerticalAlignment="Center"/>
+                            <Button Margin="8,0,0,0" Style="{StaticResource BoutonLien}" Content="Voir le client" Command="{Binding VoirClientCommand}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Montants -->
+                <Border Style="{StaticResource Carte}">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Total" Style="{StaticResource Etiquette}"/>
+                                <TextBlock Text="{Binding TotalTexte}" FontSize="18" FontWeight="Bold"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Payé" Style="{StaticResource Etiquette}"/>
+                                <TextBlock Text="{Binding PayeTexte}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource Vert}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Reste à payer" Style="{StaticResource Etiquette}"/>
+                                <TextBlock Text="{Binding ResteTexte}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource Orange}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="3">
+                                <TextBlock Text="Remise" Style="{StaticResource Etiquette}"/>
+                                <TextBlock Text="{Binding RemiseTexte}" FontSize="14" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Style="{StaticResource Etiquette}" Margin="0,12,0,0">
+                            <Run Text="Déposée le"/> <Run Text="{Binding DepotTexte, Mode=OneWay}"/>
+                            <Run Text=" · retrait prévu le"/> <Run Text="{Binding RetraitTexte, Mode=OneWay}"/>
+                        </TextBlock>
+                        <TextBlock Text="{Binding Detail.Observations}" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{StaticResource TexteFonce}"/>
+
+                        <WrapPanel Margin="0,14,0,0">
+                            <Button Style="{StaticResource BoutonPrincipal}" Content="Payer cette commande" Command="{Binding PayerCommand}" Margin="0,0,8,8"/>
+                            <Button Style="{StaticResource BoutonSecondaire}" Content="Demander une livraison" Command="{Binding DemanderLivraisonCommand}" Margin="0,0,8,8"/>
+                            <Button Style="{StaticResource BoutonSecondaire}" Content="Mettre en traitement" Command="{Binding TraitementCommand}" Margin="0,0,8,8"/>
+                            <Button Style="{StaticResource BoutonSecondaire}" Content="Marquer prête" Command="{Binding PreteCommand}" Margin="0,0,8,8"/>
+                            <Button Style="{StaticResource BoutonPrincipal}" Content="Remettre au client" Command="{Binding RemettreCommand}" Margin="0,0,8,8"/>
+                            <Button Style="{StaticResource BoutonSecondaire}" Content="Remise…" Command="{Binding RemiseCommand}" Margin="0,0,8,8"/>
+                            <Button Style="{StaticResource BoutonDanger}" Content="Annuler la commande…" Command="{Binding AnnulerCommand}" Margin="0,0,8,8"/>
+                        </WrapPanel>
+                        <TextBlock Text="Les boutons grisés ne sont pas permis pour ce statut ou pour votre rôle."
+                                   FontSize="11.5" Foreground="{StaticResource TexteDiscret}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Carte}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Articles déposés" Style="{StaticResource TitreSection}"/>
+                        <DataGrid Style="{StaticResource Tableau}" ItemsSource="{Binding Lignes}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Étiquette" Binding="{Binding Etiquette, Mode=OneWay}" Width="190"/>
+                                <DataGridTextColumn Header="Article" Binding="{Binding Article, Mode=OneWay}" Width="*"/>
+                                <DataGridTextColumn Header="Prestation" Binding="{Binding Prestation, Mode=OneWay}" Width="*"/>
+                                <DataGridTextColumn Header="Qté" Binding="{Binding Quantite, Mode=OneWay, StringFormat={}{0:0.##}}" Width="50"/>
+                                <DataGridTextColumn Header="Prix unitaire" Binding="{Binding PrixUnitaire, Mode=OneWay, StringFormat={}{0:N0}}" Width="100"/>
+                                <DataGridTextColumn Header="Suppléments" Binding="{Binding Supplements, Mode=OneWay}" Width="*"/>
+                                <DataGridTextColumn Header="Instructions" Binding="{Binding Instructions, Mode=OneWay}" Width="*"/>
+                                <DataGridTextColumn Header="Total" Binding="{Binding TotalLigne, Mode=OneWay, StringFormat={}{0:N0}}" Width="90"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Carte}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Historique des statuts" Style="{StaticResource TitreSection}"/>
+                        <DataGrid Style="{StaticResource Tableau}" ItemsSource="{Binding Historique}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Date" Binding="{Binding DateHeure, Mode=OneWay, StringFormat={}{0:dd/MM/yyyy HH:mm}}" Width="130"/>
+                                <DataGridTextColumn Header="Ancien statut" Binding="{Binding Ancien, Mode=OneWay}" Width="130"/>
+                                <DataGridTextColumn Header="Nouveau statut" Binding="{Binding Nouveau, Mode=OneWay}" Width="130"/>
+                                <DataGridTextColumn Header="Par" Binding="{Binding Utilisateur, Mode=OneWay}" Width="150"/>
+                                <DataGridTextColumn Header="Commentaire" Binding="{Binding Commentaire, Mode=OneWay}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
