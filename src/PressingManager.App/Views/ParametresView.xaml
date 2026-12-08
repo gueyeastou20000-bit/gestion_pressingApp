@@ -39,6 +39,16 @@
                 <DataTrigger Binding="{Binding OngletActif}" Value="5"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
             </Style.Triggers>
         </Style>
+        <Style x:Key="PanneauAssistantIa" TargetType="ScrollViewer" BasedOn="{StaticResource PanneauBase}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding OngletActif}" Value="6"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="PanneauLicence" TargetType="ScrollViewer" BasedOn="{StaticResource PanneauBase}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding OngletActif}" Value="7"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
         <Style x:Key="CategorieItem" TargetType="ListBoxItem">
             <Setter Property="Padding" Value="14,11"/>
             <Setter Property="FontSize" Value="14"/>
@@ -103,6 +113,8 @@
                     <ListBoxItem Content="Employés" Visibility="{Binding PeutEmployes, Converter={StaticResource VisibleSi}}"/>
                     <ListBoxItem Content="Apparence"/>
                     <ListBoxItem Content="Sécurité"/>
+                    <ListBoxItem Content="Assistant IA" Visibility="{Binding PeutEntreprise, Converter={StaticResource VisibleSi}}"/>
+                    <ListBoxItem Content="Licence &amp; Abonnement" Visibility="{Binding PeutEntreprise, Converter={StaticResource VisibleSi}}"/>
                 </ListBox>
             </Border>
 
@@ -269,6 +281,9 @@
                         <Border Style="{StaticResource Carte}">
                             <StackPanel>
                                 <TextBlock Text="Nouvel employé" Style="{StaticResource TitreSection}"/>
+                                <Border Background="{DynamicResource FondOrange}" CornerRadius="6" Padding="8,5" Margin="0,6,0,4">
+                                    <TextBlock Text="{Binding ResumeLicenceEmployes}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource OrangePressed}"/>
+                                </Border>
                                 <TextBlock Text="Identifiant de connexion *" Style="{StaticResource Etiquette}"/>
                                 <TextBox Style="{StaticResource Champ}" Text="{Binding EmLogin, UpdateSourceTrigger=PropertyChanged}"/>
                                 <TextBlock Text="Nom *" Style="{StaticResource Etiquette}"/>
@@ -322,6 +337,161 @@
                                           SelectedItem="{Binding InactiviteChoisie}" DisplayMemberPath="Libelle"/>
                                 <Button Style="{StaticResource BoutonPrincipal}" Margin="0,16,0,0" HorizontalAlignment="Left"
                                         Content="Enregistrer" Command="{Binding EnregistrerSecuriteCommand}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Assistant IA (Local Qwen 3.5 2B & En ligne Gemini) -->
+                <ScrollViewer Style="{StaticResource PanneauAssistantIa}">
+                    <StackPanel MaxWidth="680" HorizontalAlignment="Left">
+                        <Border Style="{StaticResource Carte}">
+                            <StackPanel>
+                                <TextBlock Text="Moteur de l'assistant IA" Style="{StaticResource TitreSection}"/>
+                                <TextBlock Text="Mode de fonctionnement" Style="{StaticResource Etiquette}"/>
+                                <ComboBox Style="{StaticResource Liste}" ItemsSource="{Binding ModesIa}"
+                                          SelectedItem="{Binding IaModeChoisi}" DisplayMemberPath="Libelle"/>
+
+                                <TextBlock Text="Fenêtre de contexte (25 000 à 40 000 tokens)" Style="{StaticResource Etiquette}" Margin="0,12,0,0"/>
+                                <Slider Minimum="25000" Maximum="40000" TickFrequency="1000" IsSnapToTickEnabled="True"
+                                        Value="{Binding IaLimiteContexte, Mode=TwoWay}"/>
+                                <TextBlock Text="{Binding IaContexteEffectifTexte}" FontSize="12" Foreground="{DynamicResource TexteSecondaire}" Margin="0,4,0,0"/>
+
+                                <TextBlock Text="Température (0.00 à 1.00)" Style="{StaticResource Etiquette}" Margin="0,12,0,0"/>
+                                <TextBox Style="{StaticResource Champ}" Width="140" HorizontalAlignment="Left"
+                                         Text="{Binding IaTemperature, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Carte}" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Text="IA locale (Ollama · Qwen 3.5 2B)" Style="{StaticResource TitreSection}"/>
+                                <TextBlock Text="URL du serveur Ollama" Style="{StaticResource Etiquette}"/>
+                                <TextBox Style="{StaticResource Champ}" Text="{Binding IaOllamaUrl, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Text="Modèle local" Style="{StaticResource Etiquette}"/>
+                                <TextBox Style="{StaticResource Champ}" Text="{Binding IaModeleLocal, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Margin="0,10,0,0" Content="Activer le mode thinking (déconseillé : rallonge fortement le temps de réponse)"
+                                          IsChecked="{Binding IaThinkingActif}"/>
+                                <TextBlock Text="Par défaut, le mode thinking est forcé à OFF dans l'assistant pour garantir des réponses rapides sur Qwen 3.5 2B."
+                                           FontSize="12" Foreground="{DynamicResource TexteSecondaire}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                    <Button Content="Tester Ollama" Style="{StaticResource BoutonSecondaire}" Command="{Binding TesterOllamaCommand}"/>
+                                    <TextBlock Text="{Binding IaStatutTest}" VerticalAlignment="Center" Margin="12,0,0,0"
+                                               TextWrapping="Wrap" MaxWidth="420" FontSize="12" Foreground="{DynamicResource TexteSecondaire}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Carte}" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Text="IA en ligne (Google Gemini)" Style="{StaticResource TitreSection}"/>
+                                <TextBlock Text="Modèle Gemini (ex. gemini-3.5-flash-lite)" Style="{StaticResource Etiquette}"/>
+                                <TextBox Style="{StaticResource Champ}" Text="{Binding IaModeleGemini, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Text="Clé API Google Gemini (chiffrée AES-GCM en base)" Style="{StaticResource Etiquette}"/>
+                                <TextBox Style="{StaticResource Champ}" Text="{Binding IaCleApiGemini, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Text="Disponible sur les plans MAX et PREMIUM (ou via GEMINI_API_KEY)."
+                                           FontSize="12" Foreground="{DynamicResource TexteSecondaire}" Margin="0,6,0,0"/>
+                                <Button Style="{StaticResource BoutonPrincipal}" Margin="0,16,0,0" HorizontalAlignment="Left"
+                                        Content="Enregistrer la configuration IA" Command="{Binding EnregistrerIaCommand}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Licence & Abonnement (FREE / MAX / PREMIUM) -->
+                <ScrollViewer Style="{StaticResource PanneauLicence}">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left">
+                        <Border Style="{StaticResource Carte}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock Text="{Binding LicencePlanTitre}" Style="{StaticResource TitreSection}"/>
+                                    <Button Content="Actualiser" Style="{StaticResource BoutonSecondaire}" HorizontalAlignment="Right"
+                                            Command="{Binding ActualiserLicenceCommand}"/>
+                                </DockPanel>
+                                <TextBlock Text="{Binding LicenceEtatBadge}" FontWeight="SemiBold" Foreground="{StaticResource OrangePressed}" Margin="0,4,0,8"/>
+                                <TextBlock Text="{Binding LicenceAgencesResume}" Margin="0,2"/>
+                                <TextBlock Text="{Binding LicenceEmployesResume}" Margin="0,2"/>
+                                <TextBlock Text="{Binding LicenceMessagesResume}" Margin="0,2"/>
+                                <TextBlock Text="{Binding LicenceContexteResume}" Margin="0,2"/>
+                                <TextBlock Text="{Binding LicenceCapacitesResume}" FontSize="12" Foreground="{DynamicResource TexteSecondaire}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Grid Margin="0,16,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Style="{StaticResource Carte}" Grid.Column="0">
+                                <StackPanel>
+                                    <TextBlock Text="FREE" Style="{StaticResource TitreSection}"/>
+                                    <TextBlock Text="Découverte limitée" FontSize="12" Foreground="{DynamicResource TexteSecondaire}" Margin="0,0,0,8"/>
+                                    <TextBlock Text="• 1 agence max&#x0a;• 3 employés max&#x0a;• 15 msgs IA / mois&#x0a;• IA locale Qwen uniquement&#x0a;• Contexte 25 000 tokens&#x0a;• Sans fiches PDF / e-mails IA"
+                                               TextWrapping="Wrap" FontSize="12.5" Margin="0,0,0,12"/>
+                                    <Button Content="Activer FREE" Style="{StaticResource BoutonSecondaire}" Command="{Binding ChoisirFreeCommand}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Carte}" Grid.Column="2">
+                                <StackPanel>
+                                    <TextBlock Text="MAX" Style="{StaticResource TitreSection}"/>
+                                    <TextBlock Text="Quotas + messages au compte" FontSize="12" Foreground="{DynamicResource TexteSecondaire}" Margin="0,0,0,8"/>
+                                    <TextBlock Text="• 3 agences max&#x0a;• 15 employés max&#x0a;• 200 msgs IA inclus / mois&#x0a;• IA locale + Gemini en ligne&#x0a;• Contexte 32 000 tokens&#x0a;• Messages sup. payés au compte"
+                                               TextWrapping="Wrap" FontSize="12.5" Margin="0,0,0,12"/>
+                                    <Button Content="Passer à MAX" Style="{StaticResource BoutonPrincipal}" Command="{Binding ChoisirMaxCommand}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Carte}" Grid.Column="4">
+                                <StackPanel>
+                                    <TextBlock Text="PREMIUM" Style="{StaticResource TitreSection}"/>
+                                    <TextBlock Text="Tout est possible" FontSize="12" Foreground="{StaticResource OrangePressed}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                    <TextBlock Text="• Agences illimitées&#x0a;• Employés illimités&#x0a;• Messages IA illimités&#x0a;• IA locale + Gemini en ligne&#x0a;• Contexte jusqu'à 40 000 tokens&#x0a;• Fiches PDF &amp; e-mails programmés"
+                                               TextWrapping="Wrap" FontSize="12.5" Margin="0,0,0,12"/>
+                                    <Button Content="Passer à PREMIUM" Style="{StaticResource BoutonPrincipal}" Command="{Binding ChoisirPremiumCommand}"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Border Style="{StaticResource Carte}" Margin="0,16,0,0" Visibility="{Binding EstPlanMax, Converter={StaticResource VisibleSi}}">
+                            <StackPanel>
+                                <TextBlock Text="Compte de messages IA supplémentaires (Plan MAX)" Style="{StaticResource TitreSection}"/>
+                                <TextBlock Text="Lorsque vos 200 messages mensuels inclus sont épuisés, les messages suivants sont débités de ce solde."
+                                           FontSize="12" Foreground="{DynamicResource TexteSecondaire}" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="160"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Quantité de messages" Style="{StaticResource Etiquette}"/>
+                                        <TextBox Style="{StaticResource Champ}" Text="{Binding QuantiteRecharge, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Référence paiement (optionnel)" Style="{StaticResource Etiquette}"/>
+                                        <TextBox Style="{StaticResource Champ}" Text="{Binding ReferenceRecharge, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="4" Content="Créditer le compte" Style="{StaticResource BoutonPrincipal}"
+                                            VerticalAlignment="Bottom" Command="{Binding CrediterMessagesCommand}"/>
+                                </Grid>
+                                <TextBlock Text="{Binding CoutEstimeRecharge}" FontWeight="SemiBold" Margin="0,8,0,10"/>
+                                <DataGrid Style="{StaticResource Tableau}" ItemsSource="{Binding RechargesCredits}"
+                                          AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="180">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Date" Binding="{Binding CreeLe, StringFormat=dd/MM/yyyy HH:mm}" Width="140"/>
+                                        <DataGridTextColumn Header="Messages" Binding="{Binding QuantiteMessages}" Width="90"/>
+                                        <DataGridTextColumn Header="Montant" Binding="{Binding MontantPaye, StringFormat=N0}" Width="110"/>
+                                        <DataGridTextColumn Header="Devise" Binding="{Binding DeviseCode}" Width="75"/>
+                                        <DataGridTextColumn Header="Référence" Binding="{Binding Reference}" Width="*"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
                             </StackPanel>
                         </Border>
                     </StackPanel>
