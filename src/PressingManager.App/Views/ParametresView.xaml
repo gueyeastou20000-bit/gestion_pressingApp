@@ -442,7 +442,7 @@
                                     <TextBlock Text="Quotas + messages au compte" FontSize="12" Foreground="{DynamicResource TexteSecondaire}" Margin="0,0,0,8"/>
                                     <TextBlock Text="• 3 agences max&#x0a;• 15 employés max&#x0a;• 200 msgs IA inclus / mois&#x0a;• IA locale + Gemini en ligne&#x0a;• Contexte 32 000 tokens&#x0a;• Messages sup. payés au compte"
                                                TextWrapping="Wrap" FontSize="12.5" Margin="0,0,0,12"/>
-                                    <Button Content="Passer à MAX" Style="{StaticResource BoutonPrincipal}" Command="{Binding ChoisirMaxCommand}"/>
+                                    <Button Content="Nécessite une clé MAX" Style="{StaticResource BoutonPrincipal}" IsEnabled="False"/>
                                 </StackPanel>
                             </Border>
 
@@ -452,7 +452,7 @@
                                     <TextBlock Text="Tout est possible" FontSize="12" Foreground="{StaticResource OrangePressed}" FontWeight="SemiBold" Margin="0,0,0,8"/>
                                     <TextBlock Text="• Agences illimitées&#x0a;• Employés illimités&#x0a;• Messages IA illimités&#x0a;• IA locale + Gemini en ligne&#x0a;• Contexte jusqu'à 40 000 tokens&#x0a;• Fiches PDF &amp; e-mails programmés"
                                                TextWrapping="Wrap" FontSize="12.5" Margin="0,0,0,12"/>
-                                    <Button Content="Passer à PREMIUM" Style="{StaticResource BoutonPrincipal}" Command="{Binding ChoisirPremiumCommand}"/>
+                                    <Button Content="Nécessite une clé PREMIUM" Style="{StaticResource BoutonPrincipal}" IsEnabled="False"/>
                                 </StackPanel>
                             </Border>
                         </Grid>
@@ -492,6 +492,26 @@
                                         <DataGridTextColumn Header="Référence" Binding="{Binding Reference}" Width="*"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Carte}" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Activer une licence" Style="{StaticResource TitreSection}"/>
+                                <TextBlock Text="Saisissez la clé remise par l’administrateur. Les plans ne peuvent plus être activés directement."
+                                           FontSize="12" Foreground="{DynamicResource TexteSecondaire}" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="180"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" Style="{StaticResource Champ}"
+                                             Text="{Binding CleActivationLicence, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <Button Grid.Column="2" Content="Activer la clé"
+                                            Style="{StaticResource BoutonPrincipal}"
+                                            Command="{Binding ActiverLicenceCommand}"/>
+                                </Grid>
                             </StackPanel>
                         </Border>
                     </StackPanel>

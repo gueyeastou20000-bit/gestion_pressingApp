@@ -208,6 +208,7 @@ public sealed class ParametresViewModel : PageViewModel
     private StatutLicence _statutLicence = StatutLicence.DefautEssai(SessionApp.Contexte?.EntrepriseId ?? 0);
     private string _quantiteRecharge = "100";
     private string _referenceRecharge = "";
+    private string _cleActivationLicence = "";
 
     public ObservableCollection<RechargeCreditsIa> RechargesCredits { get; } = new();
     public string ResumeLicenceEmployes => $"Licence {_statutLicence.TypeLicence} · {_statutLicence.ResumeEmployes}";
@@ -232,6 +233,11 @@ public sealed class ParametresViewModel : PageViewModel
         set { if (SetProperty(ref _quantiteRecharge, value)) OnPropertyChanged(nameof(CoutEstimeRecharge)); }
     }
     public string ReferenceRecharge { get => _referenceRecharge; set => SetProperty(ref _referenceRecharge, value); }
+    public string CleActivationLicence
+    {
+        get => _cleActivationLicence;
+        set => SetProperty(ref _cleActivationLicence, value);
+    }
     public string CoutEstimeRecharge
     {
         get
@@ -247,6 +253,7 @@ public sealed class ParametresViewModel : PageViewModel
     public RelayCommand ChoisirPremiumCommand { get; }
     public RelayCommand CrediterMessagesCommand { get; }
     public RelayCommand ActualiserLicenceCommand { get; }
+    public RelayCommand ActiverLicenceCommand { get; }
 
     public ParametresViewModel()
     {
@@ -269,6 +276,7 @@ public sealed class ParametresViewModel : PageViewModel
         ChoisirPremiumCommand = new RelayCommand(() => ChangerPlanAsync(PlanAbonnement.Premium));
         CrediterMessagesCommand = new RelayCommand(CrediterMessagesAsync);
         ActualiserLicenceCommand = new RelayCommand(ChargerLicenceAsync);
+        ActiverLicenceCommand = new RelayCommand(ActiverLicenceAsync);
 
         // Apparence et Sécurité sont toujours accessibles : elles ne concernent que ce poste.
         _ongletActif = PeutEntreprise ? 0 : PeutAgences ? 2 : PeutEmployes ? 3 : 4;
@@ -564,6 +572,16 @@ public sealed class ParametresViewModel : PageViewModel
             ReferenceRecharge = "";
             await ChargerLicenceAsync();
         }, $"{q} messages supplémentaires crédités au compte.");
+    }
+
+    private async Task ActiverLicenceAsync()
+    {
+        await ExecuterAsync(async () =>
+        {
+            await Licences.ActiverCleLicenceAsync(CleActivationLicence);
+            CleActivationLicence = "";
+            await ChargerLicenceAsync();
+        }, "Licence activée avec succès.");
     }
 
     private void NotifierLicence()

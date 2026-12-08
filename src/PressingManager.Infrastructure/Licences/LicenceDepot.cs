@@ -158,6 +158,15 @@ public sealed class LicenceDepot : DepotBase
         }
     }
 
+    public async Task<long> ActiverCleLicenceAsync(string cle, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(cle))
+            throw new InvalidOperationException("Saisissez une clé de licence.");
+
+        return await ValeurAsync<long>(
+            "SELECT licence_activer_cle(@c::text)", ct, ("c", cle.Trim()));
+    }
+
     private static int? EntierInt(NpgsqlDataReader r, string col)
     {
         var i = r.GetOrdinal(col);
