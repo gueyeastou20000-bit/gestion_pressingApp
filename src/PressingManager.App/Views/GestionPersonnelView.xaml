@@ -46,7 +46,40 @@
                         <DataGridTextColumn Header="Personnel" Binding="{Binding NomComplet}" Width="1.15*"/>
                         <DataGridTextColumn Header="Identifiant" Binding="{Binding Identifiant}" Width="*"/>
                         <DataGridTextColumn Header="Rôle(s)" Binding="{Binding Roles}" Width="1.4*"/>
-                        <DataGridCheckBoxColumn Header="Actif" Binding="{Binding Actif}" Width="55"/>
+                        <DataGridTemplateColumn Header="Statut" Width="110">
+    <DataGridTemplateColumn.CellTemplate>
+        <DataTemplate>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Ellipse Width="10" Height="10" Margin="0,0,6,0">
+                    <Ellipse.Style>
+                        <Style TargetType="Ellipse">
+                            <Setter Property="Fill" Value="{DynamicResource Danger}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Actif}" Value="True">
+                                    <Setter Property="Fill" Value="{DynamicResource Success}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Ellipse.Style>
+                </Ellipse>
+                <TextBlock FontWeight="SemiBold">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Text" Value="Désactivé"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Danger}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Actif}" Value="True">
+                                    <Setter Property="Text" Value="Actif"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource Success}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+        </DataTemplate>
+    </DataGridTemplateColumn.CellTemplate>
+</DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
             </Border>
