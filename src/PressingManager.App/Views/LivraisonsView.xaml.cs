@@ -225,7 +225,7 @@ public partial class LivraisonsView : UserControl
         ok.Click += (_, _) => fenetre.DialogResult = true;
         var panneau = new StackPanel { Margin = new Thickness(22) };
         panneau.Children.Add(new TextBlock { Text = titre, FontSize = 19, FontWeight = FontWeights.SemiBold,
-            Foreground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)((System.Windows.Media.SolidColorBrush)System.Windows.Application.Current.FindResource("Navy")).Color) });
+            Foreground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)((System.Windows.Media.SolidColorBrush)System.Windows.Application.Current.FindResource("TexteFonce")).Color) });
         panneau.Children.Add(liste);
         panneau.Children.Add(ok);
         fenetre.Content = panneau;

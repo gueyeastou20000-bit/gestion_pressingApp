@@ -1,0 +1,46 @@
+<UserControl x:Class="PressingManager.App.Views.ComptesConnectesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock Text="Comptes connectés" Style="{StaticResource TitrePage}"/>
+                <TextBlock Text="Sessions du personnel avec une activité récente. Une session est considérée active si son signal date de moins de 75 secondes."
+                           Style="{StaticResource SousTitrePage}" TextWrapping="Wrap" MaxWidth="720"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <ComboBox Width="250" Style="{StaticResource Liste}" ItemsSource="{Binding FiltresAgences}"
+                          DisplayMemberPath="Libelle" SelectedItem="{Binding FiltreSelectionne}"/>
+                <Button Content="Actualiser" Style="{StaticResource BoutonSecondaire}" Margin="8,0,0,0"
+                        Command="{Binding ActualiserCommand}"/>
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Grid.Row="1" Margin="0,0,0,14">
+            <TextBlock Text="{Binding Resume}" Style="{StaticResource TitreSection}" Margin="0,0,0,8"/>
+            <Border Style="{StaticResource BandeauErreur}" Visibility="{Binding AErreur, Converter={StaticResource VisibleSi}}">
+                <TextBlock Text="{Binding Erreur}" Foreground="{StaticResource Danger}" TextWrapping="Wrap"/>
+            </Border>
+        </StackPanel>
+
+        <Border Grid.Row="2" Style="{StaticResource Carte}" Padding="12">
+            <DataGrid Style="{StaticResource Tableau}" ItemsSource="{Binding Sessions}"
+                      AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Personnel" Binding="{Binding NomComplet}" Width="1.2*"/>
+                    <DataGridTextColumn Header="Identifiant" Binding="{Binding Identifiant}" Width="*"/>
+                    <DataGridTextColumn Header="Agence" Binding="{Binding AgenceLibelle}" Width="1.2*"/>
+                    <DataGridTextColumn Header="Poste" Binding="{Binding NomPoste}" Width="*"/>
+                    <DataGridTextColumn Header="Connecté depuis" Binding="{Binding DepuisTexte}" Width="1.1*"/>
+                    <DataGridTextColumn Header="Dernier signal" Binding="{Binding ActiviteTexte}" Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

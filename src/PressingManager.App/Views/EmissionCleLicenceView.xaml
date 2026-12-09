@@ -1,0 +1,42 @@
+<UserControl x:Class="PressingManager.App.Views.EmissionCleLicenceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28" MaxWidth="760" HorizontalAlignment="Left">
+            <TextBlock Text="Clés d’abonnement" Style="{StaticResource TitrePage}"/>
+            <TextBlock Text="Émission réservée au compte administrateur de la plateforme. La clé est affichée une seule fois; seul son hash est conservé sur le serveur."
+                       Style="{StaticResource SousTitrePage}" TextWrapping="Wrap" Margin="0,0,0,18"/>
+
+            <Border Style="{StaticResource BandeauErreur}" Visibility="{Binding AErreur, Converter={StaticResource VisibleSi}}">
+                <TextBlock Text="{Binding Erreur}" Foreground="{StaticResource Rouge}" TextWrapping="Wrap"/>
+            </Border>
+            <Border Style="{StaticResource BandeauSucces}" Visibility="{Binding AInfo, Converter={StaticResource VisibleSi}}">
+                <TextBlock Text="{Binding Info}" Foreground="{StaticResource Vert}" TextWrapping="Wrap"/>
+            </Border>
+
+            <Border Style="{StaticResource Carte}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="Paramètres de la clé" Style="{StaticResource TitreSection}"/>
+                    <TextBlock Text="Plan" Style="{StaticResource Etiquette}"/>
+                    <ComboBox Style="{StaticResource Liste}" ItemsSource="{Binding Plans}" SelectedItem="{Binding Plan, Mode=TwoWay}"/>
+                    <TextBlock Text="Durée en jours (MAX / PREMIUM : 30 à 3650; FREE : sans échéance)" Style="{StaticResource Etiquette}"/>
+                    <TextBox Style="{StaticResource Champ}" Text="{Binding DureeJours, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Text="La clé non activée expire dans 30 jours. Le client l’active depuis Licence &amp; Abonnement; l’entreprise reçoit alors les quotas indiqués par le plan."
+                               TextWrapping="Wrap" Foreground="{DynamicResource TexteSecondaire}" Margin="0,6,0,12"/>
+                    <Button Content="Générer une clé" Style="{StaticResource BoutonPrincipal}" HorizontalAlignment="Left"
+                            Command="{Binding GenererCleCommand}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Carte}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Text="Clé générée" Style="{StaticResource TitreSection}"/>
+                    <TextBox Style="{StaticResource Champ}" Text="{Binding CleEmise}" IsReadOnly="True"
+                             FontFamily="Consolas" FontSize="15" MaxLength="80"/>
+                    <TextBlock Text="Copiez et transmettez cette clé au client de façon sécurisée. Une clé ne peut être activée qu’une fois."
+                               TextWrapping="Wrap" Foreground="{DynamicResource TexteSecondaire}" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

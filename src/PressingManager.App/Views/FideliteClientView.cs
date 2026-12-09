@@ -12,7 +12,7 @@ public sealed class FideliteClientView : UserControl
 {
     private readonly DataGrid _clients = CreerGrille(185);
     private readonly DataGrid _recompenses = CreerGrille(210);
-    private readonly TextBlock _resume = new() { FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = Brush("NavyDark"), TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _resume = new() { FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = Brush("TexteFonce"), TextWrapping = TextWrapping.Wrap };
     private FideliteViewModel? _vm;
     private bool _chargeInitialEffectue;
 
@@ -34,7 +34,7 @@ public sealed class FideliteClientView : UserControl
             Height = 36,
             Padding = new Thickness(10, 6, 10, 6),
             VerticalContentAlignment = VerticalAlignment.Center,
-            Foreground = Brush("Navy"),
+            Foreground = Brush("TexteFonce"),
             Background = Brush("Surface"),
             BorderBrush = Brush("BordCarte"),
             BorderThickness = new Thickness(1)
@@ -74,7 +74,7 @@ public sealed class FideliteClientView : UserControl
             }
         };
 
-        var titre = new TextBlock { Text = "Fidélité client", FontSize = 27, FontWeight = FontWeights.Bold, Foreground = Brush("NavyDark") };
+        var titre = new TextBlock { Text = "Fidélité client", FontSize = 27, FontWeight = FontWeights.Bold, Foreground = Brush("TexteFonce") };
         var sousTitre = new TextBlock { Text = "Consultez les commandes cumulées et les récompenses disponibles dans toutes les agences.", FontSize = 14, Foreground = Brush("TexteSecondaire"), Margin = new Thickness(0, 4, 0, 16) };
 
         var barre = new WrapPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
@@ -96,7 +96,7 @@ public sealed class FideliteClientView : UserControl
             {
                 Children =
                 {
-                    new TextBlock { Text = "PROGRESSION & SOLDE", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Brush("NavyLight"), Margin = new Thickness(0, 0, 0, 4) },
+                    new TextBlock { Text = "PROGRESSION & SOLDE", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Brush("TexteFonce"), Margin = new Thickness(0, 0, 0, 4) },
                     _resume
                 }
             }
@@ -151,7 +151,7 @@ public sealed class FideliteClientView : UserControl
     {
         var style = new Style(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader));
         style.Setters.Add(new Setter(Control.BackgroundProperty, Brush("FondColor")));
-        style.Setters.Add(new Setter(Control.ForegroundProperty, Brush("NavyDark")));
+        style.Setters.Add(new Setter(Control.ForegroundProperty, Brush("TexteFonce")));
         style.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.SemiBold));
         style.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(10, 8, 10, 8)));
         style.Setters.Add(new Setter(Control.BorderBrushProperty, Brush("BordCarte")));
@@ -164,7 +164,7 @@ public sealed class FideliteClientView : UserControl
         Text = text,
         FontSize = 15,
         FontWeight = FontWeights.SemiBold,
-        Foreground = Brush("NavyLight"),
+        Foreground = Brush("TexteFonce"),
         Margin = new Thickness(0, 0, 0, 10)
     };
 
@@ -178,7 +178,7 @@ public sealed class FideliteClientView : UserControl
         Padding = new Thickness(16, 4, 16, 4),
         Margin = new Thickness(10, 0, 0, 0),
         Background = principal ? Brush("NavyLight") : Brush("Surface"),
-        Foreground = principal ? Brush("Surface") : Brush("NavyLight"),
+        Foreground = principal ? Brushes.White : Brush("TexteFonce"),
         BorderBrush = Brush("NavyLight"),
         BorderThickness = new Thickness(1),
         FontWeight = FontWeights.SemiBold,

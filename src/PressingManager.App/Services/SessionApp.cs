@@ -1,4 +1,4 @@
-﻿using Npgsql;
+using Npgsql;
 using PressingManager.Core.Auth;
 using PressingManager.Core.Email;
 using PressingManager.Core.Securite;
@@ -19,6 +19,7 @@ namespace PressingManager.App.Services;
 public static class SessionApp
 {
     public static NpgsqlDataSource Source { get; } = BaseDeDonnees.CreerSource();
+    private static SuiviPresenceSession? _suiviPresence;
 
     public static UserSession? Utilisateur { get; private set; }
     public static ContexteSession? Contexte { get; private set; }
@@ -43,6 +44,8 @@ public static class SessionApp
     public static RapportDepot Rapports => new(Source, ContexteCourant);
     public static PostgresLivraisonRepository Livraisons => new(Source, ContexteCourant);
     public static FinanceDepot Finance => new(Source, ContexteCourant);
+    public static PlateformeDepot Plateforme => new(Source, ContexteCourant);
+    public static SessionPresenceDepot SessionsPresences => new(Source, ContexteCourant);
     public static string CleEmailBase64 => Environment.GetEnvironmentVariable("PRESSING_CLE_SECRETS") is { Length: > 0 } cle
         ? cle
         : CoffreSecretsEmail.ObtenirOuCreerCleBase64();
@@ -95,6 +98,19 @@ public static class SessionApp
             await commande.ExecuteNonQueryAsync();
         }
         catch (PostgresException e) { throw BaseDeDonnees.Traduire(e); }
+    }
+
+    public static async Task DemarrerPresenceAsync()
+    {
+        if (Contexte?.EntrepriseId is null || _suiviPresence is not null) return;
+        _suiviPresence = await SuiviPresenceSession.DemarrerAsync(SessionsPresences);
+    }
+
+    public static async Task ArreterPresenceAsync()
+    {
+        var suivi = _suiviPresence;
+        _suiviPresence = null;
+        if (suivi is not null) await suivi.DisposeAsync();
     }
 
     public static void Fermer()

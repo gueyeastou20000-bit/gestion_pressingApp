@@ -82,6 +82,9 @@ public partial class LoginWindow : Window
                 await SessionApp.ChoisirAgenceAsync(null);   // administrateur de la plateforme
             }
 
+            try { await SessionApp.DemarrerPresenceAsync(); }
+            catch (Exception presenceError) { App.Journaliser(presenceError); }
+
             var main = new MainWindow();
             Application.Current.MainWindow = main;
             main.Show();
@@ -89,11 +92,13 @@ public partial class LoginWindow : Window
         }
         catch (OperationRefuseeException e)
         {
+            await SessionApp.ArreterPresenceAsync();
             SessionApp.Fermer();
             MessageBox.Show(e.Message, "KING PRESSING", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch (Exception e)
         {
+            await SessionApp.ArreterPresenceAsync();
             SessionApp.Fermer();
             MessageBox.Show("Connexion impossible : " + e.Message, "KING PRESSING", MessageBoxButton.OK, MessageBoxImage.Warning);
         }

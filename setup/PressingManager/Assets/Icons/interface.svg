@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+  <symbol id="dashboard" viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></symbol>
+  <symbol id="clients" viewBox="0 0 24 24"><path d="M12 12c3 0 5-2 5-5s-2-5-5-5-5 2-5 5 2 5 5 5zM3 21c0-5 3-8 9-8s9 3 9 8"/></symbol>
+  <symbol id="personnel" viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.8 2.3-6 6.5-6s6.5 2.2 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6.8M17 14c3 .5 4.5 2.4 4.5 5.5"/></symbol>
+  <symbol id="nouvelle" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></symbol>
+  <symbol id="commandes" viewBox="0 0 24 24"><path d="M5 3h11l4 4v14H5zM16 3v4h4M8 12h9M8 16h9"/></symbol>
+  <symbol id="nonreclames" viewBox="0 0 24 24"><path d="M4 4h16v12h-7l-5 5v-5H4zM8 8h8M8 12h6"/></symbol>
+  <symbol id="catalogue" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 9h4M7 13h10M7 16h7"/></symbol>
+  <symbol id="livraisons" viewBox="0 0 24 24"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8zM6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></symbol>
+  <symbol id="fidelite" viewBox="0 0 24 24"><path d="m12 2 2.5 6.5 6.5.5-5 4.5 1.5 6.5-5.5-3.5-5.5 3.5 1.5-6.5-5-4.5 6.5-.5z"/></symbol>
+  <symbol id="emails" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></symbol>
+  <symbol id="alertes" viewBox="0 0 24 24"><path d="M12 3c-4 0-5 3-5 7v4l-2 3h14l-2-3v-4c0-4-1-7-5-7zM10 20h4"/></symbol>
+  <symbol id="production" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h8v8H8zM2 9h2M20 9h2M2 15h2M20 15h2"/></symbol>
+  <symbol id="paiements" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 9h18M7 15h5"/></symbol>
+  <symbol id="caisse" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="rapports" viewBox="0 0 24 24"><path d="M4 20v-8h4v8M10 20V5h4v15M16 20V9h4v11M3 20h18"/></symbol>
+  <symbol id="parametres" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 8.92 4a1.65 1.65 0 0 0 1-1.51V2.4a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.82 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09A1.65 1.65 0 0 0 19.4 15z"/></symbol>
+  <symbol id="assistant" viewBox="0 0 24 24"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM5 17l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></symbol>
+  <symbol id="inconnu" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/></symbol>
+</svg>

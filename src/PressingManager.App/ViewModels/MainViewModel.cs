@@ -125,11 +125,17 @@ public class MainViewModel : ViewModelBase
         if (SessionApp.A(Permissions.CaisseOuvrirFermer) || SessionApp.A(Permissions.CaisseMouvement) || SessionApp.A(Permissions.DepenseEnregistrer) || SessionApp.A(Permissions.CaisseRapport)) items.Add(new("caisse", "Caisse"));
         if (SessionApp.A(Permissions.RapportAgence) || SessionApp.A(Permissions.RapportConsolide) ||
             SessionApp.A(Permissions.RapportExporter)) items.Add(new("rapports", "Rapports"));
-        if (SessionApp.A(Permissions.UtilisateurGerer)) items.Add(new("personnel", "Personnel"));
+        if (SessionApp.A(Permissions.UtilisateurGerer))
+        {
+            items.Add(new("personnel", "Personnel"));
+            items.Add(new("sessions", "Comptes connectés"));
+        }
         if (SessionApp.Contexte?.EntrepriseId is not null) items.Add(new("assistant", "Assistant IA"));
         // Paramètres : toujours visible. Les catégories Apparence et Sécurité concernent tout le monde ;
         // les autres (Entreprise, Règles, Agences, Employés) ne s'affichent que selon les droits.
         items.Add(new("parametres", "Paramètres"));
+        if (SessionApp.Utilisateur?.IsPlatformAdmin == true)
+            items.Add(new("licence", "Clés d’abonnement"));
         NavItems = items.ToArray();
         _selectedNav = NavItems[0];
         OnPropertyChanged(nameof(SelectedNav));
@@ -156,7 +162,9 @@ public class MainViewModel : ViewModelBase
             "caisse" => new AtelierFinanceViewModel("caisse"),
             "parametres" => new ParametresViewModel(),
             "personnel" => new GestionPersonnelViewModel(),
+            "sessions" => new ComptesConnectesViewModel(),
             "assistant" => new AssistantIaViewModel(),
+            "licence" => new EmissionCleLicenceViewModel(),
             _ => new PlaceholderViewModel(item.Label)
         };
         Afficher(vue);
@@ -239,6 +247,7 @@ public class MainViewModel : ViewModelBase
     {
         if (_arrete) return;
         _arrete = true;
+        await SessionApp.ArreterPresenceAsync();
         await _surveillance.DisposeAsync();
     }
 

@@ -1,6 +1,7 @@
 <UserControl x:Class="PressingManager.App.Views.AssistantIaView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:PressingManager.App.Views">
     <Grid Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -92,7 +93,7 @@
                                                 <TextBlock Text="{Binding Meta}" FontSize="11" Foreground="{DynamicResource TexteSecondaire}"
                                                            HorizontalAlignment="Right" Visibility="{Binding AMeta, Converter={StaticResource VisibleSi}}"/>
                                             </DockPanel>
-                                            <TextBlock Text="{Binding Contenu}" TextWrapping="Wrap" FontSize="13.5" Foreground="{DynamicResource TexteFonce}"/>
+                                            <views:MarkdownMessageViewer Markdown="{Binding Contenu}"/>
                                             <Button Content="Ouvrir la fiche PDF" Style="{StaticResource BoutonPrincipal}"
                                                     Margin="0,8,0,0" HorizontalAlignment="Left" Padding="10,5"
                                                     Visibility="{Binding AFichier, Converter={StaticResource VisibleSi}}"

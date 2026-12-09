@@ -44,6 +44,11 @@ public sealed class PlateformeDepot : DepotBase
     public Task ActiverEntrepriseAsync(long entrepriseId, bool actif, CancellationToken ct = default) =>
         ExecuterAsync("SELECT plateforme_activer_entreprise(@e::bigint, @a::boolean)", ct, ("e", entrepriseId), ("a", actif));
 
+    public Task<string> GenererCleLicenceAsync(string type, int dureeJours, DateTimeOffset? expireLe, CancellationToken ct = default) =>
+        ValeurAsync<string>(
+            "SELECT plateforme_generer_cle_licence(@t::text, @j::integer, @x::timestamptz)",
+            ct, ("t", type), ("j", dureeJours), ("x", expireLe));
+
     /// <summary>Nouvelle licence (ESSAI, STANDARD ou PREMIUM). Limites nulles = illimité.</summary>
     public async Task<long> DefinirLicenceAsync(long entrepriseId, string type, DateOnly debut, DateOnly? fin,
         int? nbAgencesMax, int? nbUtilisateursMax, CancellationToken ct = default) =>

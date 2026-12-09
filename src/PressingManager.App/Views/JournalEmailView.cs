@@ -104,7 +104,7 @@ public sealed class JournalEmailView : UserControl
             }
         };
 
-        var titre = new TextBlock { Text = "Journal des e-mails", FontSize = 27, FontWeight = FontWeights.Bold, Foreground = Brush("NavyDark") };
+        var titre = new TextBlock { Text = "Journal des e-mails", FontSize = 27, FontWeight = FontWeights.Bold, Foreground = Brush("TexteFonce") };
         var sousTitre = new TextBlock { Text = "Suivez la file automatique : commande prête, livraison, fidélité et dernier avertissement.", FontSize = 14, Foreground = Brush("TexteSecondaire"), Margin = new Thickness(0, 4, 0, 16) };
 
         var barre = new WrapPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
@@ -198,7 +198,7 @@ public sealed class JournalEmailView : UserControl
     {
         var style = new Style(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader));
         style.Setters.Add(new Setter(Control.BackgroundProperty, Brush("FondColor")));
-        style.Setters.Add(new Setter(Control.ForegroundProperty, Brush("NavyDark")));
+        style.Setters.Add(new Setter(Control.ForegroundProperty, Brush("TexteFonce")));
         style.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.SemiBold));
         style.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(10, 8, 10, 8)));
         style.Setters.Add(new Setter(Control.BorderBrushProperty, Brush("BordCarte")));

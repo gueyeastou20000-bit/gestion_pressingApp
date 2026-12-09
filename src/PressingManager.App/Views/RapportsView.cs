@@ -60,10 +60,10 @@ public sealed class RapportsView : UserControl
             }
         };
 
-        var titre = new TextBlock { Text = "Rapports", FontSize = 27, FontWeight = FontWeights.Bold, Foreground = Brush("NavyDark") };
+        var titre = new TextBlock { Text = "Rapports", FontSize = 27, FontWeight = FontWeights.Bold, Foreground = Brush("TexteFonce") };
         var sousTitre = new TextBlock { Text = "Produisez les indicateurs d’activité, d’encaissement, de chiffre d’affaires et de performance.", FontSize = 14, Foreground = Brush("TexteSecondaire"), Margin = new Thickness(0, 4, 0, 16) };
 
-        var filtreTitre = new TextBlock { Text = "Paramètres du rapport", FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Brush("NavyLight"), Margin = new Thickness(0, 0, 0, 10) };
+        var filtreTitre = new TextBlock { Text = "Paramètres du rapport", FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Brush("TexteFonce"), Margin = new Thickness(0, 0, 0, 10) };
         var barre = new WrapPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         barre.Children.Add(type);
         barre.Children.Add(debut);
@@ -120,7 +120,7 @@ public sealed class RapportsView : UserControl
     {
         var style = new Style(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader));
         style.Setters.Add(new Setter(Control.BackgroundProperty, Brush("FondColor")));
-        style.Setters.Add(new Setter(Control.ForegroundProperty, Brush("NavyDark")));
+        style.Setters.Add(new Setter(Control.ForegroundProperty, Brush("TexteFonce")));
         style.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.SemiBold));
         style.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(10, 8, 10, 8)));
         style.Setters.Add(new Setter(Control.BorderBrushProperty, Brush("BordCarte")));
@@ -135,7 +135,7 @@ public sealed class RapportsView : UserControl
         Padding = new Thickness(16, 4, 16, 4),
         Margin = new Thickness(0, 0, 10, 0),
         Background = principal ? Brush("NavyLight") : Brush("Surface"),
-        Foreground = principal ? Brush("Surface") : Brush("NavyLight"),
+        Foreground = principal ? Brushes.White : Brush("TexteFonce"),
         BorderBrush = Brush("NavyLight"),
         BorderThickness = new Thickness(1),
         FontWeight = FontWeights.SemiBold,

@@ -208,6 +208,7 @@ public sealed class ParametresViewModel : PageViewModel
     private StatutLicence _statutLicence = StatutLicence.DefautEssai(SessionApp.Contexte?.EntrepriseId ?? 0);
     private string _quantiteRecharge = "100";
     private string _referenceRecharge = "";
+    private string _cleLicenceActivation = "";
 
     public ObservableCollection<RechargeCreditsIa> RechargesCredits { get; } = new();
     public string ResumeLicenceEmployes => $"Licence {_statutLicence.TypeLicence} · {_statutLicence.ResumeEmployes}";
@@ -232,6 +233,11 @@ public sealed class ParametresViewModel : PageViewModel
         set { if (SetProperty(ref _quantiteRecharge, value)) OnPropertyChanged(nameof(CoutEstimeRecharge)); }
     }
     public string ReferenceRecharge { get => _referenceRecharge; set => SetProperty(ref _referenceRecharge, value); }
+    public string CleLicenceActivation
+    {
+        get => _cleLicenceActivation;
+        set => SetProperty(ref _cleLicenceActivation, value);
+    }
     public string CoutEstimeRecharge
     {
         get
@@ -242,9 +248,7 @@ public sealed class ParametresViewModel : PageViewModel
         }
     }
 
-    public RelayCommand ChoisirFreeCommand { get; }
-    public RelayCommand ChoisirMaxCommand { get; }
-    public RelayCommand ChoisirPremiumCommand { get; }
+    public RelayCommand ActiverLicenceCommand { get; }
     public RelayCommand CrediterMessagesCommand { get; }
     public RelayCommand ActualiserLicenceCommand { get; }
 
@@ -264,9 +268,7 @@ public sealed class ParametresViewModel : PageViewModel
         EnregistrerSecuriteCommand = new RelayCommand(EnregistrerSecurite);
         EnregistrerIaCommand = new RelayCommand(EnregistrerIaAsync);
         TesterOllamaCommand = new RelayCommand(TesterOllamaAsync);
-        ChoisirFreeCommand = new RelayCommand(() => ChangerPlanAsync(PlanAbonnement.Free));
-        ChoisirMaxCommand = new RelayCommand(() => ChangerPlanAsync(PlanAbonnement.Max));
-        ChoisirPremiumCommand = new RelayCommand(() => ChangerPlanAsync(PlanAbonnement.Premium));
+        ActiverLicenceCommand = new RelayCommand(ActiverLicenceAsync);
         CrediterMessagesCommand = new RelayCommand(CrediterMessagesAsync);
         ActualiserLicenceCommand = new RelayCommand(ChargerLicenceAsync);
 
@@ -540,13 +542,20 @@ public sealed class ParametresViewModel : PageViewModel
             RechargesCredits.Add(r);
     }
 
-    private async Task ChangerPlanAsync(PlanAbonnement plan)
+    private async Task ActiverLicenceAsync()
     {
+        if (string.IsNullOrWhiteSpace(CleLicenceActivation))
+        {
+            AfficherErreur("Saisissez la clé d'abonnement fournie par l'administrateur de la plateforme.");
+            return;
+        }
+
         await ExecuterAsync(async () =>
         {
-            await Licences.ChangerPlanAsync(plan);
+            await Licences.ActiverCleAsync(CleLicenceActivation.Trim());
+            CleLicenceActivation = "";
             await ChargerLicenceAsync();
-        }, $"Abonnement basculé vers le plan {plan.ToString().ToUpperInvariant()}.");
+        }, "Clé acceptée par le serveur. Les droits de l'abonnement ont été actualisés.");
     }
 
     private async Task CrediterMessagesAsync()

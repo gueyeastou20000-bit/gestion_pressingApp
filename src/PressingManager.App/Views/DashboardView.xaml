@@ -8,9 +8,9 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="18"/>
                     <ColumnDefinition Width="190"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="Tableau de bord" FontSize="30" FontWeight="Bold" Foreground="{StaticResource NavyDark}"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Tableau de bord" FontSize="30" FontWeight="Bold" Foreground="{DynamicResource TexteFonce}"/>
                     <TextBlock Text="{Binding Greeting, Mode=OneWay}" Margin="0,5,0,0" FontSize="15"
                                TextWrapping="Wrap" Foreground="{StaticResource TexteSecondaire}"/>
                 </StackPanel>
@@ -60,7 +60,7 @@
                 <Border Padding="20" CornerRadius="14" Background="{StaticResource Surface}"
                         BorderBrush="{StaticResource BordCarte}" BorderThickness="1">
                     <StackPanel>
-                        <TextBlock Text="Avancement des commandes" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource NavyDark}"/>
+                        <TextBlock Text="Avancement des commandes" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TexteFonce}"/>
                         <ItemsControl Margin="0,18,0,0" ItemsSource="{Binding Progress}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -68,7 +68,7 @@
                                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Text="{Binding Label}" FontSize="13" Foreground="{StaticResource TexteSecondaire}"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding Count}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Navy}"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Count}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TexteFonce}"/>
                                         <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0" Height="9" Minimum="0" Maximum="100"
                                                      Value="{Binding Percent, Mode=OneWay}" Foreground="{Binding Color}"
                                                      Background="{StaticResource BordCarte}" BorderThickness="0"/>
@@ -82,7 +82,7 @@
                         BorderBrush="{StaticResource BordCarte}" BorderThickness="1">
                     <StackPanel>
                         <Grid Margin="0,0,0,12">
-                            <TextBlock Text="Commandes récentes" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource NavyDark}"/>
+                            <TextBlock Text="Commandes récentes" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TexteFonce}"/>
                             <TextBlock Text="{Binding LastUpdate}" HorizontalAlignment="Right" VerticalAlignment="Center"
                                        FontSize="11" Foreground="{StaticResource TexteSecondaire}"/>
                         </Grid>

@@ -162,7 +162,7 @@
                     <Border Style="{StaticResource Carte}">
                         <StackPanel>
                             <TextBlock Text="Session de caisse" Style="{StaticResource TitreSection}"/>
-                            <TextBlock Text="{Binding SoldeCaisse}" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource Navy}" Margin="0,8,0,14"/>
+                            <TextBlock Text="{Binding SoldeCaisse}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TexteFonce}" Margin="0,8,0,14"/>
                             <TextBlock Text="Fond initial, montant compté ou mouvement" Style="{StaticResource Etiquette}"/>
                             <TextBox Style="{StaticResource Champ}" Text="{Binding MontantCaisse, UpdateSourceTrigger=PropertyChanged}"/>
                             <TextBlock Text="Motif ou observations" Style="{StaticResource Etiquette}"/>

@@ -94,20 +94,8 @@ public sealed class LicenceDepot : DepotBase
         }
     }
 
-    public async Task<long> ChangerPlanAsync(PlanAbonnement plan, long? entrepriseId = null, int dureeJours = 365, CancellationToken ct = default)
-    {
-        var code = plan switch
-        {
-            PlanAbonnement.Free => "FREE",
-            PlanAbonnement.Max => "MAX",
-            PlanAbonnement.Premium => "PREMIUM",
-            _ => throw new InvalidOperationException("Seuls les plans FREE, MAX et PREMIUM sont sélectionnables.")
-        };
-
-        return await ValeurAsync<long>(
-            "SELECT licence_changer_plan(@t::text, @e::bigint, @d::integer)",
-            ct, ("t", code), ("e", entrepriseId), ("d", dureeJours));
-    }
+    public Task<long> ActiverCleAsync(string cle, CancellationToken ct = default) =>
+        ValeurAsync<long>("SELECT licence_activer_cle(@c::text)", ct, ("c", cle));
 
     public Task<int> CrediterMessagesAsync(int quantite, decimal montant = 0, string? reference = null, CancellationToken ct = default) =>
         ValeurAsync<int>(
